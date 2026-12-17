@@ -136,6 +136,7 @@ CREATE TABLE adminelectoral.candidacy (
     election_id            BIGINT      NOT NULL,
     party_id               BIGINT      NOT NULL,
     citizen_cui            CHAR(13)    NOT NULL,
+    candidate_name         VARCHAR(200) NOT NULL,          -- tomado de RENAP al inscribir o corregir
     position               VARCHAR(12) NOT NULL,
     municipality_code      CHAR(4),                          -- solo ALCALDIA
     photo_file_id          BIGINT      NOT NULL,
@@ -153,7 +154,8 @@ CREATE TABLE adminelectoral.candidacy (
         (position = 'ALCALDIA'    AND municipality_code IS NOT NULL AND municipality_code ~ '^[0-9]{4}$')
         OR (position = 'PRESIDENCIA' AND municipality_code IS NULL)
     ),
-    CONSTRAINT ck_candidacy_cui CHECK (citizen_cui ~ '^[0-9]{13}$')
+    CONSTRAINT ck_candidacy_cui CHECK (citizen_cui ~ '^[0-9]{13}$'),
+    CONSTRAINT ck_candidacy_name_not_blank CHECK (btrim(candidate_name) <> '')
 );
 -- Reglas de unicidad sobre candidaturas activas (no RECHAZADAS).
 CREATE UNIQUE INDEX ux_candidacy_active_citizen ON adminelectoral.candidacy (election_id, citizen_cui) WHERE status <> 'RECHAZADO';
@@ -283,6 +285,8 @@ CREATE TABLE notifications.notification (
     reference_id    BIGINT       NOT NULL,                    -- id del partido, candidatura o empadronamiento
     procedure_status VARCHAR(20) NOT NULL,                    -- estado informado (APROBADO, OBSERVADO, RECHAZADO, REGISTRADO)
     reason          VARCHAR(500),
+    subject         VARCHAR(150) NOT NULL,                    -- el mensaje se guarda para poder reintentar el envío
+    body            TEXT         NOT NULL,
     send_status     VARCHAR(10)  NOT NULL DEFAULT 'PENDIENTE',
     attempts        INT          NOT NULL DEFAULT 0,
     last_error      VARCHAR(500),

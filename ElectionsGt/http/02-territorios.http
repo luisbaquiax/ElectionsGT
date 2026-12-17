@@ -1,0 +1,13 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Consultas públicas, sin token.
+
+### 1. Departamentos: 200
+GET {{baseUrl}}/api/departamentos
+
+### 2. Municipios de un departamento: 200
+GET {{baseUrl}}/api/departamentos/09/municipios
+
+### 3. Código mal formado: 400
+GET {{baseUrl}}/api/departamentos/9/municipios
+
+### 4. Departamento inexistente: 404
+GET {{baseUrl}}/api/departamentos/99/municipios

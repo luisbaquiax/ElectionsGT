@@ -1,6 +1,8 @@
 package com.luisbaquiax.electionsgt.modules.renap.infrastructure.config;
 
 import com.luisbaquiax.electionsgt.modules.renap.infrastructure.http.RenapCiudadanoAdapter;
+import com.luisbaquiax.electionsgt.modules.renap.infrastructure.http.RenapCliente;
+import com.luisbaquiax.electionsgt.modules.renap.infrastructure.http.RenapTerritorioAdapter;
 import com.luisbaquiax.electionsgt.modules.renap.infrastructure.http.RenapTokenProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -15,7 +17,7 @@ import java.net.http.HttpClient;
 public class ConfiguracionRenap {
 
     @Bean
-    public RenapCiudadanoAdapter renapCiudadanoAdapter(PropiedadesRenap propiedades) {
+    public RenapCliente renapCliente(PropiedadesRenap propiedades) {
         // El cliente del JDK admite el método QUERY; HttpURLConnection no.
         HttpClient clienteHttp = HttpClient.newBuilder()
                 .connectTimeout(propiedades.tiempoConexion())
@@ -28,6 +30,19 @@ public class ConfiguracionRenap {
                 .requestFactory(fabrica)
                 .build();
         RenapTokenProvider tokens = new RenapTokenProvider(propiedades, fabrica);
-        return new RenapCiudadanoAdapter(clienteRenap, tokens, propiedades.tiempoTotal());
+        return new RenapCliente(clienteRenap, tokens, propiedades.tiempoTotal());
+    }
+
+    @Bean
+    public RenapCiudadanoAdapter renapCiudadanoAdapter(RenapCliente renap) {
+        return new RenapCiudadanoAdapter(renap);
+    }
+
+    @Bean
+    public RenapTerritorioAdapter renapTerritorioAdapter(
+            RenapCliente renap,
+            PropiedadesRenap propiedades) {
+
+        return new RenapTerritorioAdapter(renap, propiedades.vigenciaCatalogos());
     }
 }

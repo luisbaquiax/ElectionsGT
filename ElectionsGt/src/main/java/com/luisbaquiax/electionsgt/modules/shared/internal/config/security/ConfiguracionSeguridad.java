@@ -33,6 +33,23 @@ class ConfiguracionSeguridad {
             "/api/auth/login"
     };
 
+    private static final String[] RUTAS_DE_TERRITORIOS = {
+            "/api/departamentos",
+            "/api/departamentos/{codigo}/municipios"
+    };
+
+    private static final String[] RUTAS_DE_ELECCIONES = {
+            "/api/elecciones",
+            "/api/elecciones/{codigo}",
+            "/api/elecciones/{codigo}/partidos",
+            "/api/elecciones/{codigo}/candidaturas",
+            "/api/elecciones/{codigo}/participacion",
+            "/api/elecciones/{codigo}/resultados"
+    };
+
+    /** Solo entrega imágenes públicas; las privadas responden 404. */
+    private static final String RUTA_DE_ARCHIVOS = "/api/archivos/{id}";
+
     @Bean
     SecurityFilterChain cadenaDeSeguridad(
             HttpSecurity http,
@@ -48,6 +65,9 @@ class ConfiguracionSeguridad {
                 .authorizeHttpRequests(autorizacion -> autorizacion
                         .requestMatchers(RUTAS_DE_INFRAESTRUCTURA).permitAll()
                         .requestMatchers(HttpMethod.POST, RUTAS_DE_ACCESO).permitAll()
+                        .requestMatchers(HttpMethod.GET, RUTAS_DE_TERRITORIOS).permitAll()
+                        .requestMatchers(HttpMethod.GET, RUTAS_DE_ELECCIONES).permitAll()
+                        .requestMatchers(HttpMethod.GET, RUTA_DE_ARCHIVOS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(excepciones -> excepciones
                         .authenticationEntryPoint(entryPoint)

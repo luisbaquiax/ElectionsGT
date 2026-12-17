@@ -10,6 +10,9 @@ services:
       # Dentro de la red de Compose se usa el nombre del servicio y el puerto interno.
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgresql:5432/${POSTGRES_DB:-elections_gt_db}
       SERVER_PORT: 8080
+      MINIO_URL: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     ports:
       - "${SERVER_PORT:-8080}:8080"
     depends_on:
@@ -44,11 +47,10 @@ services:
       timeout: 5s
       retries: 5
 
-  # Solo con "--profile archivos": la imagen oficial de MinIO ya no se descarga de Docker Hub.
-  # MINIO_IMAGE debe apuntar a una imagen disponible que incluya también el cliente "mc".
+  # Fork comunitario de MinIO: la imagen oficial ya no se descarga de Docker Hub.
+  # Una alternativa debe incluir también el cliente "mc".
   minio:
-    profiles: [archivos]
-    image: ${MINIO_IMAGE:-minio/minio:latest}
+    image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
     container_name: elections-gt-minio
     command: server /data --console-address ":9001"
     environment:

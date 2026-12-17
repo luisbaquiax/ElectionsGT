@@ -8,11 +8,13 @@ services:
       DEMO_DURACION_JORNADA: ${DEMO_DURACION_JORNADA:-12 hours}
     volumes:
       - ./demo/sql:/app/demo/sql:ro
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
 
   # Crea el bucket privado y sube los archivos que referencia V1000__demo_data.sql.
   minio-init:
-    profiles: [archivos]
-    image: ${MINIO_IMAGE:-minio/minio:latest}
+    image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}

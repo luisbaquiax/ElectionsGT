@@ -32,12 +32,16 @@
         <springdoc.version>3.0.3</springdoc.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <minio.version>8.6.0</minio.version>
+        <okhttp.version>5.1.0</okhttp.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+        <openpdf.version>3.0.5</openpdf.version>
+        <greenmail.version>2.1.3</greenmail.version>
         <jacoco.version>0.8.14</jacoco.version>
-        <!-- Coberturas mínimas que exige "mvn verify". -->
-        <jacoco.minimo.unitarias>0.0</jacoco.minimo.unitarias>
+        <!-- Coberturas mínimas que exige "mvn verify", de 0 a 1. Las unitarias miden solo los
+             servicios (application/usecase); las de integración, toda la aplicación. -->
+        <jacoco.minimo.unitarias>0.80</jacoco.minimo.unitarias>
         <jacoco.minimo.integracion>0.0</jacoco.minimo.integracion>
-        <jacoco.minimo.ramas>0.0</jacoco.minimo.ramas>
+        <jacoco.minimo.ramas>0.80</jacoco.minimo.ramas>
         <jacoco.minimo.ramas.integracion>0.0</jacoco.minimo.ramas.integracion>
     </properties>
     <dependencies>
@@ -163,6 +167,19 @@
             <artifactId>testcontainers-postgresql</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Servidor SMTP local: las pruebas no envían correos reales -->
+        <dependency>
+            <groupId>com.icegreen</groupId>
+            <artifactId>greenmail</artifactId>
+            <version>${greenmail.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- Documentación -->
         <dependency>
             <groupId>org.springdoc</groupId>
@@ -179,6 +196,18 @@
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>${openpdf.version}</version>
+        </dependency>
+        <!-- MinIO trae okhttp, cuyo jar está vacío en Maven: las clases vienen en okhttp-jvm.
+             Mantener la misma versión que resuelve MinIO. -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp-jvm</artifactId>
+            <version>${okhttp.version}</version>
         </dependency>
         <!-- Seguridad: JWT propio (resource server) y token hacia RENAP (client credentials) -->
         <dependency>
@@ -312,6 +341,12 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                        <!-- Las unitarias solo miden los servicios. -->
+                        <configuration>
+                            <includes>
+                                <include>**/application/usecase/**</include>
+                            </includes>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>ut-verificar</id>
@@ -320,6 +355,9 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
+                            <includes>
+                                <include>**/application/usecase/**</include>
+                            </includes>
                             <dataFile>${project.build.directory}/jacoco.exec</dataFile>
                             <rules>
                                 <rule>
