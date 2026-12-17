@@ -2,6 +2,7 @@ package com.luisbaquiax.electionsgt.modules.renap.infrastructure.http;
 
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceTimeoutException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,21 +20,12 @@ import java.util.function.Function;
 /**
  * Envía consultas autenticadas a RENAP y traduce sus fallos a errores propios.
  */
+@RequiredArgsConstructor
 public class RenapCliente {
 
     private final RestClient cliente;
     private final RenapTokenProvider tokens;
     private final Duration tiempoTotal;
-
-    public RenapCliente(
-            RestClient cliente,
-            RenapTokenProvider tokens,
-            Duration tiempoTotal) {
-
-        this.cliente = cliente;
-        this.tokens = tokens;
-        this.tiempoTotal = tiempoTotal;
-    }
 
     /**
      * Limita el tiempo conjunto de obtener el token y consultar, no el de cada llamada.

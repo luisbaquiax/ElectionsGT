@@ -5,9 +5,8 @@ import com.luisbaquiax.electionsgt.modules.users.application.port.out.IPasswordH
 import com.luisbaquiax.electionsgt.modules.users.application.port.out.ITokenIssuer;
 import com.luisbaquiax.electionsgt.modules.users.application.port.out.IUsuarioRepository;
 import com.luisbaquiax.electionsgt.modules.users.domain.models.Usuario;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.UUID;
 
 /**
  * Inicio de sesión contra la cuenta local, sin consultar RENAP.
@@ -16,37 +15,32 @@ import java.util.UUID;
  * para no revelar qué cuentas existen.
  */
 @Service
+@RequiredArgsConstructor
 public class AutenticarUsuarioUseCase {
 
     private final IUsuarioRepository usuarios;
     private final IPasswordHasher passwordHasher;
     private final ITokenIssuer tokenIssuer;
-    private final String hashSenuelo;
-
-    public AutenticarUsuarioUseCase(
-            IUsuarioRepository usuarios,
-            IPasswordHasher passwordHasher,
-            ITokenIssuer tokenIssuer) {
-
-        this.usuarios = usuarios;
-        this.passwordHasher = passwordHasher;
-        this.tokenIssuer = tokenIssuer;
-        this.hashSenuelo = passwordHasher.hash(UUID.randomUUID().toString());
-    }
 
     public AutenticarUsuarioResult ejecutar(AutenticarUsuarioCommand command) {
         Usuario usuario = usuarios.buscarPorUsername(command.username().trim()).orElse(null);
 
         // Sin cuenta se compara igualmente, para que el tiempo de respuesta no la delate.
-        String hash = usuario == null ? hashSenuelo : usuario.passwordHash();
-        boolean coincide = passwordHasher.coincide(command.contrasena(), hash);
-
-        if (usuario == null || !coincide || !usuario.activo())
-            throw new UnauthenticatedException(
-                    "credenciales-invalidas",
-                    "El usuario o la contraseña no son correctos.");
+        if (usuario == null) {
+            passwordHasher.simularComparacion(command.contrasena());
+            throw credencialesInvalidas();
+        }
+        boolean coincide = passwordHasher.coincide(command.contrasena(), usuario.passwordHash());
+        if (!coincide || !usuario.activo())
+            throw credencialesInvalidas();
 
         ITokenIssuer.TokenEmitido token = tokenIssuer.emitir(usuario);
         return new AutenticarUsuarioResult(token.valor(), token.expiraEn(), usuario.rol());
+    }
+
+    private static UnauthenticatedException credencialesInvalidas() {
+        return new UnauthenticatedException(
+                "credenciales-invalidas",
+                "El usuario o la contraseña no son correctos.");
     }
 }

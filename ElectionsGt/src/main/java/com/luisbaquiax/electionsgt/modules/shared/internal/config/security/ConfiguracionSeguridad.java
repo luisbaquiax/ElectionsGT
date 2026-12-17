@@ -38,6 +38,9 @@ class ConfiguracionSeguridad {
             "/api/departamentos/{codigo}/municipios"
     };
 
+    /** Solo entrega imágenes públicas; las privadas responden 404. */
+    private static final String RUTA_DE_ARCHIVOS = "/api/archivos/{id}";
+
     @Bean
     SecurityFilterChain cadenaDeSeguridad(
             HttpSecurity http,
@@ -54,6 +57,7 @@ class ConfiguracionSeguridad {
                         .requestMatchers(RUTAS_DE_INFRAESTRUCTURA).permitAll()
                         .requestMatchers(HttpMethod.POST, RUTAS_DE_ACCESO).permitAll()
                         .requestMatchers(HttpMethod.GET, RUTAS_DE_TERRITORIOS).permitAll()
+                        .requestMatchers(HttpMethod.GET, RUTA_DE_ARCHIVOS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(excepciones -> excepciones
                         .authenticationEntryPoint(entryPoint)

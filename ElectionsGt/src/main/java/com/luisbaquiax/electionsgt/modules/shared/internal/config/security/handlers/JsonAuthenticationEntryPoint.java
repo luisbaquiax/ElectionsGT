@@ -2,6 +2,7 @@ package com.luisbaquiax.electionsgt.modules.shared.internal.config.security.hand
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
@@ -12,13 +13,10 @@ import java.io.IOException;
 
 /** Responde 401 cuando falta el token o no es válido. */
 @Component
+@RequiredArgsConstructor
 public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final ProblemDetailWriter writer;
-
-    JsonAuthenticationEntryPoint(ProblemDetailWriter writer) {
-        this.writer = writer;
-    }
 
     @Override
     public void commence(

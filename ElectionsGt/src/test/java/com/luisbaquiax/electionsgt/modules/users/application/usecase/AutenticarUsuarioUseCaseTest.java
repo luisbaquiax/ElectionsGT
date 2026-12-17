@@ -21,7 +21,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -45,7 +44,6 @@ class AutenticarUsuarioUseCaseTest {
 
     @BeforeEach
     void preparar() {
-        when(passwordHasher.hash(anyString())).thenReturn("senuelo");
         useCase = new AutenticarUsuarioUseCase(usuarios, passwordHasher, tokenIssuer);
     }
 
@@ -82,7 +80,7 @@ class AutenticarUsuarioUseCaseTest {
         when(usuarios.buscarPorUsername(CUI.valor())).thenReturn(Optional.empty());
 
         verificarRechazo();
-        verify(passwordHasher).coincide("clave", "senuelo");
+        verify(passwordHasher).simularComparacion("clave");
     }
 
     private void verificarRechazo() {
