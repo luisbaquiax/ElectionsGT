@@ -32,6 +32,7 @@
         <springdoc.version>3.0.3</springdoc.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <minio.version>8.6.0</minio.version>
+        <okhttp.version>5.1.0</okhttp.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <jacoco.version>0.8.14</jacoco.version>
         <!-- Coberturas mínimas que exige "mvn verify". -->
@@ -179,6 +180,13 @@
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
+        </dependency>
+        <!-- MinIO trae okhttp, cuyo jar está vacío en Maven: las clases vienen en okhttp-jvm.
+             Mantener la misma versión que resuelve MinIO. -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp-jvm</artifactId>
+            <version>${okhttp.version}</version>
         </dependency>
         <!-- Seguridad: JWT propio (resource server) y token hacia RENAP (client credentials) -->
         <dependency>

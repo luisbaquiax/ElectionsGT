@@ -44,11 +44,10 @@ services:
       timeout: 5s
       retries: 5
 
-  # Solo con "--profile archivos": la imagen oficial de MinIO ya no se descarga de Docker Hub.
-  # MINIO_IMAGE debe apuntar a una imagen disponible que incluya también el cliente "mc".
+  # Fork comunitario de MinIO: la imagen oficial ya no se descarga de Docker Hub.
+  # Una alternativa debe incluir también el cliente "mc".
   minio:
-    profiles: [archivos]
-    image: ${MINIO_IMAGE:-minio/minio:latest}
+    image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
     container_name: elections-gt-minio
     command: server /data --console-address ":9001"
     environment:
