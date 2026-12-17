@@ -12,6 +12,12 @@ public interface IMesaRepository {
 
     Pagina<Mesa> listar(long centroId, SolicitudPagina solicitud);
 
+    /** La mesa del municipio con más lugares libres y, en empate, la de menor id. */
+    Optional<Long> buscarConMasLugares(long eleccionId, String municipio);
+
+    /** Devuelve {@code false} si la mesa ya está llena. Nunca excede su capacidad. */
+    boolean ocuparLugar(long id);
+
     /** Lanza {@code ConflictException} si el código se repite en el centro. */
     Mesa guardar(Mesa mesa);
 

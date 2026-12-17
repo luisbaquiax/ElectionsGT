@@ -71,6 +71,13 @@ class CandidaturaPersistenceAdapter implements ICandidaturaRepository {
     }
 
     @Override
+    public List<Candidatura> listarPapeleta(long eleccionId, String municipio) {
+        return repositorio.listarPapeleta(eleccionId, municipio).stream()
+                .map(CandidaturaPersistenceMapper::aDominio)
+                .toList();
+    }
+
+    @Override
     public Candidatura guardar(Candidatura candidatura) {
         try {
             return CandidaturaPersistenceMapper.aDominio(repositorio.saveAndFlush(

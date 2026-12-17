@@ -70,6 +70,21 @@ class EleccionTest {
                 .modificar("Otro", calendario, 3, AHORA));
     }
 
+    @Test
+    void elEmpadronamientoExigeProgramadaYEstarAntesDelLimite() {
+        Instant limite = DatosElectorales.LIMITE_EMPADRONAMIENTO;
+
+        en(EstadoEleccion.PROGRAMADA).exigirEmpadronamiento(limite.minusSeconds(1));
+        falla("plazo-vencido", () -> empadronar(EstadoEleccion.PROGRAMADA, limite));
+        falla("eleccion-estado-no-permitido", () -> empadronar(
+                EstadoEleccion.ABIERTA, limite.minusSeconds(1)));
+    }
+
+    private static Void empadronar(EstadoEleccion estado, Instant ahora) {
+        en(estado).exigirEmpadronamiento(ahora);
+        return null;
+    }
+
     private static void avanza(EstadoEleccion origen, Instant ahora) {
         EstadoEleccion destino = EstadoEleccion.values()[origen.ordinal() + 1];
         assertThat(en(origen).cambiarA(destino, ahora).estado()).isEqualTo(destino);
