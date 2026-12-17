@@ -24,6 +24,8 @@ public interface ICandidaturaRepository {
     /** Las aprobadas a presidencia, seguidas de las aprobadas a la alcaldía del municipio. */
     List<Candidatura> listarPapeleta(long eleccionId, String municipio);
 
+    List<Candidatura> listarAprobadas(long eleccionId);
+
     /** Lanza {@code ConflictException} si se repite un dato único o cambió la versión. */
     Candidatura guardar(Candidatura candidatura);
 }

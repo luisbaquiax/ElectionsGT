@@ -23,7 +23,15 @@ class CandidaturaApi implements ICandidaturaLookup {
 
     @Override
     public List<CandidaturaResumen> listarPapeleta(long eleccionId, String municipio) {
-        List<Candidatura> aprobadas = candidaturas.listarPapeleta(eleccionId, municipio);
+        return conPartido(candidaturas.listarPapeleta(eleccionId, municipio));
+    }
+
+    @Override
+    public List<CandidaturaResumen> listarAprobadas(long eleccionId) {
+        return conPartido(candidaturas.listarAprobadas(eleccionId));
+    }
+
+    private List<CandidaturaResumen> conPartido(List<Candidatura> aprobadas) {
         Map<Long, Partido> porId = partidos
                 .buscarTodos(aprobadas.stream().map(Candidatura::partidoId).distinct().toList())
                 .stream()

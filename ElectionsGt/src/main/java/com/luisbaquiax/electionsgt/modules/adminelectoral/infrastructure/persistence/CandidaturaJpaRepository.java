@@ -39,4 +39,8 @@ interface CandidaturaJpaRepository
     List<CandidaturaJpaEntity> listarPapeleta(
             @Param("eleccion") long eleccion,
             @Param("municipio") String municipio);
+
+    List<CandidaturaJpaEntity> findByElectionIdAndStatusOrderById(
+            long electionId,
+            EstadoSolicitud status);
 }
