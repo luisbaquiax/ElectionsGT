@@ -67,8 +67,15 @@ class RenapCiudadanoAdapterTest {
 
         String url = "http://" + servidor.getAddress().getHostString()
                 + ":" + servidor.getAddress().getPort();
-        adaptador = new ConfiguracionRenap().renapCiudadanoAdapter(new PropiedadesRenap(
-                url, "cliente", "secreto", Duration.ofSeconds(1), Duration.ofMillis(1500)));
+        ConfiguracionRenap configuracion = new ConfiguracionRenap();
+        adaptador = configuracion.renapCiudadanoAdapter(
+                configuracion.renapCliente(new PropiedadesRenap(
+                        url,
+                        "cliente",
+                        "secreto",
+                        Duration.ofSeconds(1),
+                        Duration.ofMillis(1500),
+                        Duration.ofHours(1))));
     }
 
     @AfterEach

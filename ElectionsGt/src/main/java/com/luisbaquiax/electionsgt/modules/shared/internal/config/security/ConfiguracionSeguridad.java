@@ -33,6 +33,11 @@ class ConfiguracionSeguridad {
             "/api/auth/login"
     };
 
+    private static final String[] RUTAS_DE_TERRITORIOS = {
+            "/api/departamentos",
+            "/api/departamentos/{codigo}/municipios"
+    };
+
     @Bean
     SecurityFilterChain cadenaDeSeguridad(
             HttpSecurity http,
@@ -48,6 +53,7 @@ class ConfiguracionSeguridad {
                 .authorizeHttpRequests(autorizacion -> autorizacion
                         .requestMatchers(RUTAS_DE_INFRAESTRUCTURA).permitAll()
                         .requestMatchers(HttpMethod.POST, RUTAS_DE_ACCESO).permitAll()
+                        .requestMatchers(HttpMethod.GET, RUTAS_DE_TERRITORIOS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(excepciones -> excepciones
                         .authenticationEntryPoint(entryPoint)
