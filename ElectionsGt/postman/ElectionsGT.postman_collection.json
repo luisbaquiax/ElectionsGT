@@ -163,6 +163,91 @@
           }
         }
       ]
+    },
+    {
+      "name": "03 Territorios",
+      "item": [
+        {
+          "name": "01 Departamentos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Son 22', () => pm.expect(pm.response.json()).to.have.lengthOf(22));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/departamentos"
+          }
+        },
+        {
+          "name": "02 Municipios de un departamento (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Conserva el cero inicial', () => pm.expect(pm.response.json()[0].codigo).to.eql('0901'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/departamentos/09/municipios"
+          }
+        },
+        {
+          "name": "03 Código mal formado (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('codigo-territorial-invalido'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/departamentos/9/municipios"
+          }
+        },
+        {
+          "name": "04 Departamento inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('departamento-no-encontrado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/departamentos/99/municipios"
+          }
+        }
+      ]
     }
   ]
 }

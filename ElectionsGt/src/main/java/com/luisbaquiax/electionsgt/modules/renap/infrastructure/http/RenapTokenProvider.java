@@ -42,7 +42,7 @@ public class RenapTokenProvider {
                 .clientId(propiedades.clientId())
                 .clientSecret(propiedades.clientSecret())
                 .tokenUri(propiedades.url() + "/oauth2/token")
-                .scope("citizens:read")
+                .scope("citizens:read", "territories:read")
                 .build();
         InMemoryClientRegistrationRepository registros =
                 new InMemoryClientRegistrationRepository(registro);
