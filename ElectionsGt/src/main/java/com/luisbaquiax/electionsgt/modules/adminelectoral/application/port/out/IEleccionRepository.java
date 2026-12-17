@@ -20,6 +20,8 @@ public interface IEleccionRepository {
     /** Bloqueo compartido: para operaciones que solo dependen del estado. */
     Optional<Eleccion> bloquearCompartida(String codigo);
 
+    Optional<Eleccion> bloquearCompartidaPorId(long id);
+
     boolean existeSinPublicar();
 
     Pagina<Eleccion> listar(SolicitudPagina solicitud);

@@ -19,4 +19,12 @@ public final class NoEncontrado {
     public static NotFoundException mesa() {
         return new NotFoundException("mesa-no-encontrada", "La mesa no existe en el centro.");
     }
+
+    public static NotFoundException partido() {
+        return new NotFoundException("partido-no-encontrado", "El partido no existe.");
+    }
+
+    public static NotFoundException candidatura() {
+        return new NotFoundException("candidatura-no-encontrada", "La candidatura no existe.");
+    }
 }

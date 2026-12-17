@@ -17,6 +17,7 @@ import org.testcontainers.utility.DockerImageName;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -104,6 +105,15 @@ class DatosDemostracionIT {
                 join adminelectoral.party p on p.id = c.party_id
                 where c.citizen_cui = p.representative_cui or p.status <> 'APROBADO'
                 """)).isZero();
+    }
+
+    @Test
+    void lasCandidaturasAprobadasSeConsultanConSuNombre() throws Exception {
+        mockMvc.perform(get("/api/elecciones/EG-2027/candidaturas?cargo=PRESIDENCIA"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.contenido[0].nombre").isNotEmpty())
+                .andExpect(jsonPath("$.contenido[0].cui").doesNotExist());
     }
 
     @Test

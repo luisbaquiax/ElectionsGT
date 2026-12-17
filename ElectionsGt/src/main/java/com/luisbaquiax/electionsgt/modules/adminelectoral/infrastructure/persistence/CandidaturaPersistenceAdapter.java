@@ -1,0 +1,113 @@
+package com.luisbaquiax.electionsgt.modules.adminelectoral.infrastructure.persistence;
+
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoSolicitud;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.port.out.FiltroCandidaturas;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.port.out.ICandidaturaRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.usecase.candidatura.ReglasCandidatura;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.Candidatura;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.FlujoRevision;
+import com.luisbaquiax.electionsgt.modules.shared.Cui;
+import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
+import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+@RequiredArgsConstructor
+class CandidaturaPersistenceAdapter implements ICandidaturaRepository {
+
+    private final CandidaturaJpaRepository repositorio;
+
+    @Override
+    public Optional<Candidatura> buscar(long id) {
+        return repositorio.findById(id).map(CandidaturaPersistenceMapper::aDominio);
+    }
+
+    @Override
+    public Optional<Candidatura> buscarActivaDe(long eleccionId, Cui ciudadano) {
+        return repositorio.findByElectionIdAndCitizenCuiAndStatusNot(
+                        eleccionId,
+                        ciudadano.valor(),
+                        EstadoSolicitud.RECHAZADO)
+                .map(CandidaturaPersistenceMapper::aDominio);
+    }
+
+    @Override
+    public Optional<Candidatura> buscarActivaEnCargo(
+            long partidoId,
+            Cargo cargo,
+            String municipio) {
+
+        Optional<CandidaturaJpaEntity> encontrada = municipio == null
+                ? repositorio.findByPartyIdAndPositionAndStatusNot(
+                        partidoId,
+                        cargo,
+                        EstadoSolicitud.RECHAZADO)
+                : repositorio.findByPartyIdAndPositionAndMunicipalityCodeAndStatusNot(
+                        partidoId,
+                        cargo,
+                        municipio,
+                        EstadoSolicitud.RECHAZADO);
+        return encontrada.map(CandidaturaPersistenceMapper::aDominio);
+    }
+
+    @Override
+    public Pagina<Candidatura> listar(FiltroCandidaturas filtro, SolicitudPagina solicitud) {
+        return Paginacion.convertir(repositorio
+                .findAll(especificar(filtro), Paginacion.pedir(solicitud, Sort.by("id")))
+                .map(CandidaturaPersistenceMapper::aDominio));
+    }
+
+    @Override
+    public Candidatura guardar(Candidatura candidatura) {
+        try {
+            return CandidaturaPersistenceMapper.aDominio(repositorio.saveAndFlush(
+                    CandidaturaPersistenceMapper.aEntidad(candidatura)));
+        } catch (OptimisticLockingFailureException ex) {
+            throw FlujoRevision.modificacionConcurrente();
+        } catch (DataIntegrityViolationException ex) {
+            throw switch (Restricciones.incumplida(ex)) {
+                case "ux_candidacy_active_citizen" -> ReglasCandidatura.candidatoRepetido();
+                case "ux_candidacy_active_president", "ux_candidacy_active_mayor" ->
+                        ReglasCandidatura.cargoOcupado();
+                default -> ex;
+            };
+        }
+    }
+
+    private static Specification<CandidaturaJpaEntity> especificar(FiltroCandidaturas filtro) {
+        return (candidatura, consulta, criterios) -> {
+            List<Predicate> condiciones = new ArrayList<>();
+            if (filtro.eleccionId() != null)
+                condiciones.add(criterios.equal(
+                        candidatura.get("electionId"), filtro.eleccionId()));
+            if (filtro.estado() != null)
+                condiciones.add(criterios.equal(candidatura.get("status"), filtro.estado()));
+            if (filtro.cargo() != null)
+                condiciones.add(criterios.equal(candidatura.get("position"), filtro.cargo()));
+            if (filtro.municipio() != null)
+                condiciones.add(criterios.equal(
+                        candidatura.get("municipalityCode"), filtro.municipio()));
+            if (filtro.representante() != null) {
+                Subquery<Long> partidos = consulta.subquery(Long.class);
+                Root<PartidoJpaEntity> partido = partidos.from(PartidoJpaEntity.class);
+                partidos.select(partido.get("id")).where(criterios.equal(
+                        partido.get("representativeCui"), filtro.representante().valor()));
+                condiciones.add(candidatura.get("partyId").in(partidos));
+            }
+            return criterios.and(condiciones.toArray(Predicate[]::new));
+        };
+    }
+}

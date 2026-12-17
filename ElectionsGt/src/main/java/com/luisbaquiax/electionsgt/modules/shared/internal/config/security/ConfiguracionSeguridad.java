@@ -40,7 +40,9 @@ class ConfiguracionSeguridad {
 
     private static final String[] RUTAS_DE_ELECCIONES = {
             "/api/elecciones",
-            "/api/elecciones/{codigo}"
+            "/api/elecciones/{codigo}",
+            "/api/elecciones/{codigo}/partidos",
+            "/api/elecciones/{codigo}/candidaturas"
     };
 
     /** Solo entrega imágenes públicas; las privadas responden 404. */

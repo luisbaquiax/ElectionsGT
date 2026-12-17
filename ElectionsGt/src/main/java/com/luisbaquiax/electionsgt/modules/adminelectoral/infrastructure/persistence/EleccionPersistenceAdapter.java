@@ -47,6 +47,11 @@ class EleccionPersistenceAdapter implements IEleccionRepository {
     }
 
     @Override
+    public Optional<Eleccion> bloquearCompartidaPorId(long id) {
+        return repositorio.bloquearCompartidaPorId(id).map(EleccionPersistenceMapper::aDominio);
+    }
+
+    @Override
     public boolean existeSinPublicar() {
         return repositorio.existsByStatusNot(EstadoEleccion.PUBLICADA);
     }

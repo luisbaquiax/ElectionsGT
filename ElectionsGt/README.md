@@ -61,6 +61,15 @@ Importe `postman/ElectionsGT.postman_collection.json` en Postman y ejecútela en
 La carpeta `04 Archivos` requiere los datos de demostración. La `06 Elecciones, centros y mesas`
 se ejecuta sin ellos, porque ya traen una elección abierta y solo puede haber una sin publicar.
 
+`postman/ElectionsGT-07-partidos-candidaturas.postman_collection.json` es una colección aparte que
+recorre partidos y candidaturas. Úsela sin los datos de demostración y con una base nueva:
+
+1. Defina `ADMIN_*` y `REVISOR1_*` en `.env` y copie usuarios y claves a las variables de la
+   colección.
+2. Si Postman no encuentra los archivos, selecciónelos de `demo/minio/archivos` o ponga esta
+   carpeta como directorio de trabajo.
+3. Ejecute las peticiones en orden.
+
 ## Simular la fecha en Postman
 
 Solo para pruebas: permite recorrer una elección completa sin esperar las fechas reales. El

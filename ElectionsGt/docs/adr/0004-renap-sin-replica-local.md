@@ -32,6 +32,9 @@ dentro del módulo `renap`.
   fallo, la siguiente consulta vuelve a llamar a RENAP.
 - **Datos personales:** se usa `QUERY /v1/citizens` para que el CUI viaje en el
   cuerpo y no en la URL. De RENAP no se guarda nada al registrar una cuenta.
+- **Nombre del candidato:** es la única copia. Se guarda en la candidatura al inscribirla o
+  corregirla, porque la papeleta y los resultados la muestran y no deben depender de RENAP.
+  Es público solo cuando la candidatura se aprueba; un cambio posterior en RENAP no se refleja.
 - **Fallos:** indisponibilidad y errores del proveedor responden 503 con
   `Retry-After` cuando RENAP lo indica; el tiempo agotado responde 504. El límite
   `RENAP_TIEMPO_TOTAL` cubre juntos la obtención del token y la consulta.
