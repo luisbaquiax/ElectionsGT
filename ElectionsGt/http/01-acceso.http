@@ -1,0 +1,65 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Ejecutar en orden sobre una base nueva.
+# Los CUI son ficticios y pertenecen al RENAP simulado.
+
+### 1. Registro correcto: 201
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "{{cui}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+### 2. CUI ya registrado: 409
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "{{cui}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+### 3. Campos inválidos: 400
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "123", "correo": "no-es-correo", "contrasena": "corta" }
+
+### 4. Ciudadano inhabilitado: 422
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "{{cuiInhabilitado}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+### 5. CUI inexistente: 422
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "1111111111111", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+### 6. RENAP no disponible (CUI reservado): 503
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "9999999990001", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+### 7. RENAP demora 30 s (CUI reservado): 504 al cumplirse RENAP_TIEMPO_TOTAL
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "9999999990003", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+### 8. Login correcto: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "{{cui}}", "contrasena": "{{clave}}" }
+
+> {% client.global.set("token", response.body.token); %}
+
+### 9. Credenciales incorrectas: 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "{{cui}}", "contrasena": "incorrecta" }
+
+### 10. Ruta protegida sin token: 401
+GET {{baseUrl}}/api/ruta-protegida
+
+### 11. La misma ruta con token: 404, porque la identidad ya es válida
+GET {{baseUrl}}/api/ruta-protegida
+Authorization: Bearer {{token}}

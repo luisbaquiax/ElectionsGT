@@ -1,0 +1,33 @@
+# Agrega los datos de demostración a docker-compose.yml. No usar en producción:
+# crea cuentas con contraseñas publicadas en el repositorio.
+services:
+  app:
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DEMO_SQL_DIR: /app/demo/sql
+      DEMO_DURACION_JORNADA: ${DEMO_DURACION_JORNADA:-12 hours}
+    volumes:
+      - ./demo/sql:/app/demo/sql:ro
+
+  # Crea el bucket privado y sube los archivos que referencia V1000__demo_data.sql.
+  minio-init:
+    profiles: [archivos]
+    image: ${MINIO_IMAGE:-minio/minio:latest}
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - ./demo/minio:/init:ro
+    entrypoint: ["sh", "/init/init.sh"]
+    depends_on:
+      minio:
+        condition: service_healthy
+    networks:
+      - elections-gt
+
+# Volúmenes propios: la demostración nunca comparte base con un arranque normal.
+volumes:
+  postgresql_data:
+    name: elections-gt-demo-postgresql
+  minio_data:
+    name: elections-gt-demo-minio

@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "ElectionsGT",
+    "description": "Ejecutar en orden sobre una base nueva. Los CUI son ficticios y pertenecen al RENAP simulado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "cui", "value": "0010043860905" },
+    { "key": "cuiInhabilitado", "value": "0100136430906" },
+    { "key": "correo", "value": "ciudadano@example.com" },
+    { "key": "clave", "value": "clave-de-prueba" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 Registro",
+      "item": [
+        {
+          "name": "01 Registro correcto (201)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cui\": \"{{cui}}\",\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"{{clave}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "02 CUI ya registrado (409)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('cuenta-ya-registrada'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cui\": \"{{cui}}\",\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"{{clave}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "03 Campos inválidos (400)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('validacion'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cui\": \"123\",\n  \"correo\": \"no-es-correo\",\n  \"contrasena\": \"corta\"\n}" },
+            "url": "{{baseUrl}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "04 Ciudadano inhabilitado (422)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 422', () => pm.response.to.have.status(422));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('ciudadano-inhabilitado'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cui\": \"{{cuiInhabilitado}}\",\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"{{clave}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "05 CUI inexistente (422)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 422', () => pm.response.to.have.status(422));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('ciudadano-no-encontrado'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cui\": \"1111111111111\",\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"{{clave}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "06 RENAP no disponible (503)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 503', () => pm.response.to.have.status(503));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('renap-no-disponible'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cui\": \"9999999990001\",\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"{{clave}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "07 RENAP demora 30 s (504)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 504', () => pm.response.to.have.status(504));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('renap-tiempo-agotado'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cui\": \"9999999990003\",\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"{{clave}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/registro"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login",
+      "item": [
+        {
+          "name": "01 Login correcto, guarda el token (200)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('token', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{cui}}\",\n  \"contrasena\": \"{{clave}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "02 Credenciales incorrectas (401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('credenciales-invalidas'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{cui}}\",\n  \"contrasena\": \"incorrecta\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "03 Ruta protegida sin token (401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('no-autenticado'));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ruta-protegida"
+          }
+        },
+        {
+          "name": "04 La misma ruta con token (404)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+            "pm.test('Código', () => pm.expect(pm.response.json().codigo).to.eql('recurso-no-encontrado'));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ruta-protegida"
+          }
+        }
+      ]
+    }
+  ]
+}
