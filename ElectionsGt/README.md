@@ -58,7 +58,35 @@ Compose configura la conexión. Para ejecutar la aplicación fuera de Compose, d
 ## Peticiones
 
 Importe `postman/ElectionsGT.postman_collection.json` en Postman y ejecútela en orden.
-La carpeta `04 Archivos` requiere los datos de demostración.
+La carpeta `04 Archivos` requiere los datos de demostración. La `06 Elecciones, centros y mesas`
+se ejecuta sin ellos, porque ya traen una elección abierta y solo puede haber una sin publicar.
+
+## Simular la fecha en Postman
+
+Solo para pruebas: permite recorrer una elección completa sin esperar las fechas reales. El
+reloj es del servidor, así que se ajusta una vez y afecta a todas las peticiones siguientes.
+
+1. En `.env`, defina `RELOJ_CONFIGURABLE=true` y vuelva a levantar la aplicación.
+2. En las variables de la colección, revise `admin` y `claveAdmin`. Traen la cuenta de
+   demostración; sin esos datos, use `ADMIN_USERNAME` y `ADMIN_PASSWORD`.
+3. En la carpeta `05 Reloj de pruebas`, envíe `01 Login del administrador`.
+4. Escriba la fecha en la variable `fechaSimulada`, por ejemplo `2027-06-27T07:00:00`, y envíe
+   `02 Simular fecha`. Es hora de Guatemala, sin `Z` ni desfase.
+5. Pruebe la operación. Repita el paso 4 para avanzar a otra fase.
+6. Al terminar, envíe `05 Volver a la hora real`.
+
+| Petición | Uso |
+|---|---|
+| `GET /api/clock` | Hora de la aplicación, hora real y si está simulada |
+| `PUT /api/clock` con `{"dateTime": "2027-06-27T07:00:00"}` | Simular una fecha |
+| `POST /api/clock/reset` | Volver a la hora real |
+
+- Solo lo usa el administrador. Con `RELOJ_CONFIGURABLE=false`, el valor por defecto, la ruta
+  responde 404 y se usa la hora real.
+- El tiempo sigue corriendo desde la fecha simulada. Al reiniciar vuelve a la hora real.
+- Cambiar la hora no cambia el estado de la elección ni borra datos: las transiciones las
+  sigue ejecutando el administrador.
+- Los tokens siempre vencen según la hora real.
 
 ## Pruebas
 

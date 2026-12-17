@@ -1,16 +1,29 @@
 package com.luisbaquiax.electionsgt.modules.shared.internal.config;
 
+import com.luisbaquiax.electionsgt.modules.shared.HoraGuatemala;
+import com.luisbaquiax.electionsgt.modules.shared.internal.clock.ConfigurableClock;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/** Reloj inyectable: las pruebas fijan la hora sin depender del sistema. */
+/** Único reloj inyectable. Es el del sistema, salvo que se active el simulable. */
 @Configuration
 class ConfiguracionReloj {
 
-    @Bean
-    Clock reloj() {
-        return Clock.systemUTC();
+    @Bean("reloj")
+    @ConditionalOnBooleanProperty(
+            name = "app.reloj.configurable",
+            havingValue = false,
+            matchIfMissing = true)
+    Clock relojDelSistema() {
+        return Clock.system(HoraGuatemala.ZONA);
+    }
+
+    @Bean("reloj")
+    @ConditionalOnBooleanProperty("app.reloj.configurable")
+    ConfigurableClock relojConfigurable() {
+        return new ConfigurableClock(Clock.system(HoraGuatemala.ZONA));
     }
 }

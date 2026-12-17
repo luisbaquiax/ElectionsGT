@@ -23,12 +23,13 @@ class JwtTokenIssuer implements ITokenIssuer {
 
     private final JwtEncoder codificador;
     private final PropiedadesJwt propiedades;
-    private final Clock reloj;
+    /** No se inyecta: la vigencia se valida con la hora real aunque se simule otra fecha. */
+    private final Clock relojReal = Clock.systemUTC();
 
     @Override
     public TokenEmitido emitir(Usuario usuario) {
         // Los claims de fecha tienen precisión de segundos.
-        Instant ahora = reloj.instant().truncatedTo(ChronoUnit.SECONDS);
+        Instant ahora = relojReal.instant().truncatedTo(ChronoUnit.SECONDS);
         Instant expiraEn = ahora.plus(propiedades.expiracion());
 
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
