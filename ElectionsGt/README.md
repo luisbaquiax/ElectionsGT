@@ -70,6 +70,10 @@ recorre partidos y candidaturas. Úsela sin los datos de demostración y con una
    carpeta como directorio de trabajo.
 3. Ejecute las peticiones en orden.
 
+`postman/ElectionsGT-08-empadronamiento.postman_collection.json` continúa en la misma base, después
+de la 07. Completa los requisitos, programa la elección y recorre el empadronamiento, el padrón y la
+ocupación. Requiere `RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
+
 ## Simular la fecha en Postman
 
 Solo para pruebas: permite recorrer una elección completa sin esperar las fechas reales. El

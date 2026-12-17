@@ -20,6 +20,12 @@ public final class NoEncontrado {
         return new NotFoundException("mesa-no-encontrada", "La mesa no existe en el centro.");
     }
 
+    public static NotFoundException empadronamiento() {
+        return new NotFoundException(
+                "empadronamiento-no-encontrado",
+                "No está empadronado en la elección.");
+    }
+
     public static NotFoundException partido() {
         return new NotFoundException("partido-no-encontrado", "El partido no existe.");
     }

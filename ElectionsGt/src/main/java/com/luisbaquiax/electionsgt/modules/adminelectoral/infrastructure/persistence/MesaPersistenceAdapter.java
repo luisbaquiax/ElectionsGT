@@ -32,6 +32,16 @@ class MesaPersistenceAdapter implements IMesaRepository {
     }
 
     @Override
+    public Optional<Long> buscarConMasLugares(long eleccionId, String municipio) {
+        return repositorio.buscarConMasLugares(eleccionId, municipio);
+    }
+
+    @Override
+    public boolean ocuparLugar(long id) {
+        return repositorio.ocuparLugar(id) == 1;
+    }
+
+    @Override
     public Mesa guardar(Mesa mesa) {
         try {
             return MesaPersistenceMapper.aDominio(

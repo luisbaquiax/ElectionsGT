@@ -6,6 +6,7 @@ import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ICandidaturaRepository {
@@ -19,6 +20,9 @@ public interface ICandidaturaRepository {
     Optional<Candidatura> buscarActivaEnCargo(long partidoId, Cargo cargo, String municipio);
 
     Pagina<Candidatura> listar(FiltroCandidaturas filtro, SolicitudPagina solicitud);
+
+    /** Las aprobadas a presidencia, seguidas de las aprobadas a la alcaldía del municipio. */
+    List<Candidatura> listarPapeleta(long eleccionId, String municipio);
 
     /** Lanza {@code ConflictException} si se repite un dato único o cambió la versión. */
     Candidatura guardar(Candidatura candidatura);

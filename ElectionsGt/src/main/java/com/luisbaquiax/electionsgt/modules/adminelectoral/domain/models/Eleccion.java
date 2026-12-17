@@ -57,29 +57,39 @@ public record Eleccion(
 
     /** Las fechas y la estructura de centros y mesas solo cambian en CONFIGURACION. */
     public void exigirConfiguracion() {
-        if (estado != EstadoEleccion.CONFIGURACION)
-            throw new ConflictException(
-                    "eleccion-estado-no-permitido",
-                    "La elección está en " + estado + " y la operación exige CONFIGURACION.");
+        exigirEstado(EstadoEleccion.CONFIGURACION);
     }
 
     /** Vale para inscribir y para corregir partidos. */
     public void exigirInscripcionPartidos(Instant ahora) {
         exigirConfiguracion();
-        exigirPlazo(calendario.limitePartidos(), ahora, "partidos");
+        exigirPlazo(calendario.limitePartidos(), ahora, "inscripción de partidos");
     }
 
     /** Vale para inscribir y para corregir candidaturas. */
     public void exigirInscripcionCandidaturas(Instant ahora) {
         exigirConfiguracion();
-        exigirPlazo(calendario.limiteCandidaturas(), ahora, "candidaturas");
+        exigirPlazo(calendario.limiteCandidaturas(), ahora, "inscripción de candidaturas");
+    }
+
+    public void exigirEmpadronamiento(Instant ahora) {
+        exigirEstado(EstadoEleccion.PROGRAMADA);
+        exigirPlazo(calendario.limiteEmpadronamiento(), ahora, "empadronamiento");
+    }
+
+    private void exigirEstado(EstadoEleccion requerido) {
+        if (estado != requerido)
+            throw new ConflictException(
+                    "eleccion-estado-no-permitido",
+                    "La elección está en " + estado
+                            + " y la operación exige " + requerido + ".");
     }
 
     private static void exigirPlazo(Instant limite, Instant ahora, String tramite) {
         if (!ahora.isBefore(limite))
             throw new ConflictException(
                     "plazo-vencido",
-                    "Venció el plazo de inscripción de " + tramite + ".");
+                    "Venció el plazo de " + tramite + ".");
     }
 
     /** Comprueba el orden del flujo y el calendario, no los requisitos para programar. */
