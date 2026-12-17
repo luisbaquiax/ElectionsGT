@@ -74,6 +74,22 @@ recorre partidos y candidaturas. Úsela sin los datos de demostración y con una
 de la 07. Completa los requisitos, programa la elección y recorre el empadronamiento, el padrón y la
 ocupación. Requiere `RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
 
+`postman/ElectionsGT-09-notificaciones.postman_collection.json` muestra las notificaciones que generan
+la 07 y la 08, y permite reintentar una fallida.
+
+## Correo
+
+Las revisiones y los empadronamientos envían un correo a la cuenta del ciudadano. En `.env`, defina
+`MAIL_*` como en `.env.example`; en Gmail, `MAIL_PASSWORD` es una contraseña de aplicación y
+`MAIL_SMTP_STARTTLS=true` es obligatorio.
+
+Antes de ejecutar las colecciones, cambie `correo` (07) y `correoVotante` (08) por direcciones propias:
+las de `example.com` rebotan. En Gmail sirven alias como `cuenta+votante@gmail.com`. No suba a Git
+la colección con sus direcciones.
+
+Para mostrar un fallo controlado, arranque con `MAIL_PORT=1` y haga un trámite: se confirma y su
+notificación queda `FALLIDA`. Restaure el puerto, reinicie y reinténtela con la colección 09.
+
 ## Simular la fecha en Postman
 
 Solo para pruebas: permite recorrer una elección completa sin esperar las fechas reales. El

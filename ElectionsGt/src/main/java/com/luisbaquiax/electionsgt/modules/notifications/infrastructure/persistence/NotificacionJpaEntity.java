@@ -1,0 +1,64 @@
+package com.luisbaquiax.electionsgt.modules.notifications.infrastructure.persistence;
+
+import com.luisbaquiax.electionsgt.modules.notifications.domain.models.EstadoEnvio;
+import com.luisbaquiax.electionsgt.modules.notifications.domain.models.TipoNotificacion;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.time.Instant;
+
+@Getter
+@Entity
+@Table(schema = "notifications", name = "notification")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
+class NotificacionJpaEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "recipient_email")
+    private String recipientEmail;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "procedure_type")
+    private TipoNotificacion procedureType;
+
+    @Column(name = "reference_id")
+    private long referenceId;
+
+    @Column(name = "procedure_status")
+    private String procedureStatus;
+
+    private String reason;
+
+    private String subject;
+
+    private String body;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "send_status")
+    private EstadoEnvio sendStatus;
+
+    private int attempts;
+
+    @Column(name = "last_error")
+    private String lastError;
+
+    @Column(name = "created_at")
+    private Instant createdAt;
+
+    @Column(name = "sent_at")
+    private Instant sentAt;
+}

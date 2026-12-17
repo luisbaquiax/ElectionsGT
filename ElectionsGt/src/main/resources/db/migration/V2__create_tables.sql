@@ -285,6 +285,8 @@ CREATE TABLE notifications.notification (
     reference_id    BIGINT       NOT NULL,                    -- id del partido, candidatura o empadronamiento
     procedure_status VARCHAR(20) NOT NULL,                    -- estado informado (APROBADO, OBSERVADO, RECHAZADO, REGISTRADO)
     reason          VARCHAR(500),
+    subject         VARCHAR(150) NOT NULL,                    -- el mensaje se guarda para poder reintentar el envío
+    body            TEXT         NOT NULL,
     send_status     VARCHAR(10)  NOT NULL DEFAULT 'PENDIENTE',
     attempts        INT          NOT NULL DEFAULT 0,
     last_error      VARCHAR(500),

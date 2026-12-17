@@ -1,0 +1,19 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Ejecute antes el login de 04-reloj.http y algún trámite
+# que notifique: una revisión de 06-partidos-candidaturas.http o 07-empadronamiento.http.
+
+### 1. Notificaciones recientes: 200
+GET {{baseUrl}}/api/notificaciones
+Authorization: Bearer {{tokenAdmin}}
+
+> {% client.global.set("notificacionId", response.body.contenido[0].id); %}
+
+### 2. Solo las fallidas: 200
+GET {{baseUrl}}/api/notificaciones?estado=FALLIDA
+Authorization: Bearer {{tokenAdmin}}
+
+### 3. Reintentar: 202, o 409 si no está FALLIDA
+POST {{baseUrl}}/api/notificaciones/{{notificacionId}}/reintentos
+Authorization: Bearer {{tokenAdmin}}
+
+### 4. Sin token: 401
+GET {{baseUrl}}/api/notificaciones

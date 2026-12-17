@@ -319,7 +319,7 @@
         "url": "{{baseUrl}}/api/auth/registro",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"cui\": \"{{cuiVotante}}\",\n  \"correo\": \"votante@example.com\",\n  \"contrasena\": \"{{clave}}\"\n}"
+          "raw": "{\n  \"cui\": \"{{cuiVotante}}\",\n  \"correo\": \"{{correoVotante}}\",\n  \"contrasena\": \"{{clave}}\"\n}"
         }
       }
     },
@@ -376,7 +376,7 @@
         "url": "{{baseUrl}}/api/auth/registro",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"cui\": \"{{cuiMenor}}\",\n  \"correo\": \"menor@example.com\",\n  \"contrasena\": \"{{clave}}\"\n}"
+          "raw": "{\n  \"cui\": \"{{cuiMenor}}\",\n  \"correo\": \"{{correoMenor}}\",\n  \"contrasena\": \"{{clave}}\"\n}"
         }
       }
     },
@@ -853,6 +853,14 @@
     {
       "key": "cuiMenor",
       "value": "3538975190101"
+    },
+    {
+      "key": "correoVotante",
+      "value": "votante@example.com"
+    },
+    {
+      "key": "correoMenor",
+      "value": "menor@example.com"
     },
     {
       "key": "tokenAdmin",
