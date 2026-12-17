@@ -42,7 +42,9 @@ class ConfiguracionSeguridad {
             "/api/elecciones",
             "/api/elecciones/{codigo}",
             "/api/elecciones/{codigo}/partidos",
-            "/api/elecciones/{codigo}/candidaturas"
+            "/api/elecciones/{codigo}/candidaturas",
+            "/api/elecciones/{codigo}/participacion",
+            "/api/elecciones/{codigo}/resultados"
     };
 
     /** Solo entrega imágenes públicas; las privadas responden 404. */

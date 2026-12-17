@@ -1,0 +1,84 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Requiere los datos de demostración y, para cerrar la
+# elección, RELOJ_CONFIGURABLE=true en .env. Se recorre una vez por base.
+
+### 1. Login de un ciudadano que aún no vota: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "3615917650103", "contrasena": "ciudadano-demo-2027"}
+
+> {% client.global.set("tokenVotante", response.body.token); %}
+
+### 2. Login del administrador: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
+
+> {% client.global.set("tokenAdmin", response.body.token); %}
+
+### 3. Consultar mi papeleta: 200
+GET {{baseUrl}}/api/elecciones/EG-2027/papeleta
+Authorization: Bearer {{tokenVotante}}
+
+> {% client.global.set("presidencia", response.body.presidencia[0].candidaturaId); %}
+
+### 4. Omitir un cargo: 400
+POST {{baseUrl}}/api/elecciones/EG-2027/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": [{"cargo": "PRESIDENCIA", "votoEnBlanco": true}]}
+
+### 5. Votar: 201
+POST {{baseUrl}}/api/elecciones/EG-2027/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": [
+  {"cargo": "PRESIDENCIA", "candidaturaId": {{presidencia}}},
+  {"cargo": "ALCALDIA", "votoEnBlanco": true}
+]}
+
+### 6. Votar dos veces: 409
+POST {{baseUrl}}/api/elecciones/EG-2027/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": []}
+
+### 7. Participación por departamento, sin autenticarse: 200
+GET {{baseUrl}}/api/elecciones/EG-2027/participacion?nivel=DEPARTAMENTAL
+
+### 8. Cerrar la elección. Antes, simule una hora posterior al cierre con 04-reloj.http: 200
+POST {{baseUrl}}/api/elecciones/EG-2027/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "CERRADA"}
+
+### 9. Verificar los totales: 200
+GET {{baseUrl}}/api/elecciones/EG-2027/resultados/verificacion
+Authorization: Bearer {{tokenAdmin}}
+
+### 10. Publicar los preliminares: 201
+POST {{baseUrl}}/api/elecciones/EG-2027/resultados/publicaciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "PRELIMINAR"}
+
+### 11. Publicar los definitivos: 201
+POST {{baseUrl}}/api/elecciones/EG-2027/resultados/publicaciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "DEFINITIVO"}
+
+### 12. Resultados nacionales en JSON: 200
+GET {{baseUrl}}/api/elecciones/EG-2027/resultados?nivel=NACIONAL
+Accept: application/json
+
+### 13. Resultados en PDF: 200
+GET {{baseUrl}}/api/elecciones/EG-2027/resultados
+Accept: application/pdf

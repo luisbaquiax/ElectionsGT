@@ -77,6 +77,10 @@ ocupación. Requiere `RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
 `postman/ElectionsGT-09-notificaciones.postman_collection.json` muestra las notificaciones que generan
 la 07 y la 08, y permite reintentar una fallida.
 
+`postman/ElectionsGT-10-votacion.postman_collection.json` vota, cierra la elección y publica los
+resultados en JSON y PDF. Al contrario que las anteriores, usa los datos de demostración. Requiere
+`RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
+
 ## Correo
 
 Las revisiones y los empadronamientos envían un correo a la cuenta del ciudadano. En `.env`, defina
