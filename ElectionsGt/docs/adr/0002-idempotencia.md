@@ -15,3 +15,6 @@ cuenta duplicada y un reintento responde HTTP 409.
 
 El registro del voto queda explícitamente excluido: un reintento ambiguo se
 resuelve con HTTP 409 para preservar la integridad y trazabilidad electoral.
+
+La creación de elecciones, centros y mesas tampoco usa clave: sus códigos únicos impiden el
+duplicado y un reintento responde HTTP 409.
