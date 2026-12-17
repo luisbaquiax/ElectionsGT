@@ -3,6 +3,7 @@ package com.luisbaquiax.electionsgt.modules.renap.infrastructure.http;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.CiudadanoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ICiudadanoLookup;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 
@@ -12,15 +13,12 @@ import java.util.Optional;
 /**
  * Consulta ciudadanos en RENAP.
  */
+@RequiredArgsConstructor
 public class RenapCiudadanoAdapter implements ICiudadanoLookup {
 
     private static final HttpMethod QUERY = HttpMethod.valueOf("QUERY");
 
     private final RenapCliente renap;
-
-    public RenapCiudadanoAdapter(RenapCliente renap) {
-        this.renap = renap;
-    }
 
     /**
      * Usa QUERY para que el CUI viaje en el cuerpo y no quede en URL ni logs de acceso.

@@ -4,6 +4,7 @@ import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.Electio
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ErrorType;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -26,15 +27,12 @@ import java.util.Map;
 
 /** Único lugar donde los errores de la aplicación se traducen a HTTP. */
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private final ProblemDetailFactory problemFactory;
-
-    public GlobalExceptionHandler(ProblemDetailFactory problemFactory) {
-        this.problemFactory = problemFactory;
-    }
 
     @ExceptionHandler(ElectionsException.class)
     public ResponseEntity<ProblemDetail> handleElectionsException(

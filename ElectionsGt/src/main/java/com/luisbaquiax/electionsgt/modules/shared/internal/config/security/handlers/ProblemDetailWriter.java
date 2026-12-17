@@ -3,6 +3,7 @@ package com.luisbaquiax.electionsgt.modules.shared.internal.config.security.hand
 import com.luisbaquiax.electionsgt.modules.shared.internal.handlers.ProblemDetailFactory;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -14,15 +15,11 @@ import java.nio.charset.StandardCharsets;
 
 /** Escribe Problem Details desde los filtros de seguridad, donde no llega el handler global. */
 @Component
+@RequiredArgsConstructor
 class ProblemDetailWriter {
 
     private final JsonMapper jsonMapper;
     private final ProblemDetailFactory problemFactory;
-
-    ProblemDetailWriter(JsonMapper jsonMapper, ProblemDetailFactory problemFactory) {
-        this.jsonMapper = jsonMapper;
-        this.problemFactory = problemFactory;
-    }
 
     void write(
             HttpServletRequest request,

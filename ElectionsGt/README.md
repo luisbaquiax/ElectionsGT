@@ -46,9 +46,19 @@ La aplicación queda en `http://localhost:8080` (variable `SERVER_PORT`). Con
 La elección `EG-2027` queda abierta durante `DEMO_DURACION_JORNADA` (12 horas). Con
 `10 minutes` se puede mostrar el cierre de la jornada.
 
+## Archivos
+
+Los archivos se guardan en MinIO, en el bucket privado `elections-gt`; su consola está en
+`http://localhost:9001`. La base conserva solo sus metadatos. Las imágenes públicas se descargan
+en `GET /api/archivos/{id}`; con la demostración, el logotipo de ALCI es `/api/archivos/1`.
+
+Compose configura la conexión. Para ejecutar la aplicación fuera de Compose, defina en `.env`
+`MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` y, si no es `http://localhost:9000`, `MINIO_URL`.
+
 ## Peticiones
 
 Importe `postman/ElectionsGT.postman_collection.json` en Postman y ejecútela en orden.
+La carpeta `04 Archivos` requiere los datos de demostración.
 
 ## Pruebas
 

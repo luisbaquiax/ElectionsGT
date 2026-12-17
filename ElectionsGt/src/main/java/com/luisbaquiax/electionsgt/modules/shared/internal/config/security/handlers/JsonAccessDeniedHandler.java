@@ -2,6 +2,7 @@ package com.luisbaquiax.electionsgt.modules.shared.internal.config.security.hand
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -11,13 +12,10 @@ import java.io.IOException;
 
 /** Responde 403 cuando la identidad es válida, pero no tiene permiso. */
 @Component
+@RequiredArgsConstructor
 public class JsonAccessDeniedHandler implements AccessDeniedHandler {
 
     private final ProblemDetailWriter writer;
-
-    JsonAccessDeniedHandler(ProblemDetailWriter writer) {
-        this.writer = writer;
-    }
 
     @Override
     public void handle(

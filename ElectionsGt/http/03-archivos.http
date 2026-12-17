@@ -1,0 +1,13 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Requiere los datos de demostración. Sin token.
+
+### 1. Logotipo de un partido aprobado: 200
+GET {{baseUrl}}/api/archivos/1
+
+### 2. Documento privado: 404
+GET {{baseUrl}}/api/archivos/2
+
+### 3. Archivo inexistente: 404, igual que uno privado
+GET {{baseUrl}}/api/archivos/999999
+
+### 4. Id no numérico: 400
+GET {{baseUrl}}/api/archivos/abc
