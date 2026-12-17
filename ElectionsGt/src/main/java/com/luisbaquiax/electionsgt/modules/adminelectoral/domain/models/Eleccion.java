@@ -63,6 +63,25 @@ public record Eleccion(
                     "La elección está en " + estado + " y la operación exige CONFIGURACION.");
     }
 
+    /** Vale para inscribir y para corregir partidos. */
+    public void exigirInscripcionPartidos(Instant ahora) {
+        exigirConfiguracion();
+        exigirPlazo(calendario.limitePartidos(), ahora, "partidos");
+    }
+
+    /** Vale para inscribir y para corregir candidaturas. */
+    public void exigirInscripcionCandidaturas(Instant ahora) {
+        exigirConfiguracion();
+        exigirPlazo(calendario.limiteCandidaturas(), ahora, "candidaturas");
+    }
+
+    private static void exigirPlazo(Instant limite, Instant ahora, String tramite) {
+        if (!ahora.isBefore(limite))
+            throw new ConflictException(
+                    "plazo-vencido",
+                    "Venció el plazo de inscripción de " + tramite + ".");
+    }
+
     /** Comprueba el orden del flujo y el calendario, no los requisitos para programar. */
     public Eleccion cambiarA(EstadoEleccion destino, Instant ahora) {
         if (destino.ordinal() != estado.ordinal() + 1)

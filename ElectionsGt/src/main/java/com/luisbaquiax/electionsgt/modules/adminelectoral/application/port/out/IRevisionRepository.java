@@ -1,0 +1,17 @@
+package com.luisbaquiax.electionsgt.modules.adminelectoral.application.port.out;
+
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.TipoTramite;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.Revision;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+/** Historial de partidos y candidaturas. Solo se agregan entradas. */
+public interface IRevisionRepository {
+
+    void agregar(TipoTramite tramite, long solicitudId, Revision revision);
+
+    /** Historial por id de solicitud, de la entrada más antigua a la más reciente. */
+    Map<Long, List<Revision>> buscar(TipoTramite tramite, Collection<Long> solicitudes);
+}

@@ -46,9 +46,10 @@ public final class DatosElectorales {
                 """, CODIGO);
         jdbc.update("""
                 insert into adminelectoral.candidacy
-                    (election_id, party_id, citizen_cui, position, municipality_code,
-                     photo_file_id, legal_document_file_id, status)
+                    (election_id, party_id, citizen_cui, candidate_name, position,
+                     municipality_code, photo_file_id, legal_document_file_id, status)
                 select p.election_id, p.id, '2' || lpad(coalesce(m.codigo, '0'), 12, '0'),
+                       'Candidato de prueba',
                        case when m.codigo is null then 'PRESIDENCIA' else 'ALCALDIA' end,
                        m.codigo, 3, 4, ?
                 from adminelectoral.party p cross join (select cast(? as varchar) as codigo) m

@@ -26,4 +26,8 @@ interface EleccionJpaRepository extends JpaRepository<EleccionJpaEntity, Long> {
     @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select e from EleccionJpaEntity e where e.code = :code")
     Optional<EleccionJpaEntity> bloquearCompartida(@Param("code") String code);
+
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select e from EleccionJpaEntity e where e.id = :id")
+    Optional<EleccionJpaEntity> bloquearCompartidaPorId(@Param("id") long id);
 }

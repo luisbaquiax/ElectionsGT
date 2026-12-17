@@ -1,0 +1,70 @@
+package com.luisbaquiax.electionsgt.modules.adminelectoral.application.usecase.candidatura;
+
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.NoEncontrado;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.TipoTramite;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.port.out.IEleccionRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.port.out.IPartidoRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.port.out.IRevisionRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.Candidatura;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.CandidaturaDetalle;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.Partido;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.Revision;
+import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Agrega a cada candidatura su partido, el código de su elección y su historial. */
+@Component
+@RequiredArgsConstructor
+class DetalleCandidaturas {
+
+    private final IEleccionRepository elecciones;
+    private final IPartidoRepository partidos;
+    private final IRevisionRepository revisiones;
+
+    CandidaturaDetalle de(Candidatura candidatura) {
+        return de(List.of(candidatura)).getFirst();
+    }
+
+    Pagina<CandidaturaDetalle> de(Pagina<Candidatura> pagina) {
+        return new Pagina<>(
+                de(pagina.contenido()),
+                pagina.pagina(),
+                pagina.tamano(),
+                pagina.total());
+    }
+
+    private List<CandidaturaDetalle> de(List<Candidatura> candidaturas) {
+        Map<Long, List<Revision>> historiales = revisiones.buscar(
+                TipoTramite.CANDIDATURA,
+                candidaturas.stream().map(Candidatura::id).toList());
+        Map<Long, Partido> postulantes = partidos.buscarTodos(candidaturas.stream()
+                        .map(Candidatura::partidoId)
+                        .distinct()
+                        .toList())
+                .stream()
+                .collect(Collectors.toMap(Partido::id, Function.identity()));
+        Map<Long, String> codigos = candidaturas.stream()
+                .map(Candidatura::eleccionId)
+                .distinct()
+                .collect(Collectors.toMap(Function.identity(), this::codigo));
+        return candidaturas.stream()
+                .map(candidatura -> new CandidaturaDetalle(
+                        candidatura,
+                        postulantes.get(candidatura.partidoId()),
+                        codigos.get(candidatura.eleccionId()),
+                        historiales.getOrDefault(candidatura.id(), List.of())))
+                .toList();
+    }
+
+    private String codigo(long eleccionId) {
+        return elecciones.buscarPorId(eleccionId)
+                .orElseThrow(NoEncontrado::eleccion)
+                .codigo();
+    }
+}
