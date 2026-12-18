@@ -1,0 +1,889 @@
+{
+  "info": {
+    "name": "ElectionsGT 11 Fallo del correo",
+    "description": "Continúa después de la 07. La primera carpeta se ejecuta con el correo detenido y la segunda, al restablecerlo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Correo detenido",
+      "item": [
+        {
+          "name": "01 Login del administrador (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('tokenAdmin', String(pm.response.json().token));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "02 Login del revisor (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('tokenRevisor', String(pm.response.json().token));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{revisor}}\",\n  \"contrasena\": \"{{claveRevisor}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "03 Registrar a otro representante (201/409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201 o 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"{{cuiRepresentante}}\",\n  \"correo\": \"{{correoRepresentante}}\",\n  \"contrasena\": \"{{clave}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "04 Login del representante (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('token', String(pm.response.json().token));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{cuiRepresentante}}\",\n  \"contrasena\": \"{{clave}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "05 Nombre de partido repetido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+                  "pm.test('Código partido-nombre-repetido', () => pm.expect(pm.response.json().codigo).to.eql('partido-nombre-repetido'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/partidos",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nombre",
+                  "type": "text",
+                  "value": "Alianza de Prueba"
+                },
+                {
+                  "key": "siglas",
+                  "type": "text",
+                  "value": "FDP"
+                },
+                {
+                  "key": "telefono",
+                  "type": "text",
+                  "value": "55500002"
+                },
+                {
+                  "key": "logotipo",
+                  "type": "file",
+                  "src": "demo/minio/archivos/logo.png"
+                },
+                {
+                  "key": "documentacion",
+                  "type": "file",
+                  "src": "demo/minio/archivos/documento.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "06 Siglas repetidas (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+                  "pm.test('Código partido-siglas-repetidas', () => pm.expect(pm.response.json().codigo).to.eql('partido-siglas-repetidas'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/partidos",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nombre",
+                  "type": "text",
+                  "value": "Frente de Prueba"
+                },
+                {
+                  "key": "siglas",
+                  "type": "text",
+                  "value": "ADP"
+                },
+                {
+                  "key": "telefono",
+                  "type": "text",
+                  "value": "55500002"
+                },
+                {
+                  "key": "logotipo",
+                  "type": "file",
+                  "src": "demo/minio/archivos/logo.png"
+                },
+                {
+                  "key": "documentacion",
+                  "type": "file",
+                  "src": "demo/minio/archivos/documento.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "07 Inscribir partido (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('partidoId', String(pm.response.json().id));",
+                  "pm.collectionVariables.set('version', String(pm.response.json().version));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/partidos",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nombre",
+                  "type": "text",
+                  "value": "Frente de Prueba"
+                },
+                {
+                  "key": "siglas",
+                  "type": "text",
+                  "value": "FDP"
+                },
+                {
+                  "key": "telefono",
+                  "type": "text",
+                  "value": "55500002"
+                },
+                {
+                  "key": "logotipo",
+                  "type": "file",
+                  "src": "demo/minio/archivos/logo.png"
+                },
+                {
+                  "key": "documentacion",
+                  "type": "file",
+                  "src": "demo/minio/archivos/documento.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "08 Observar partido con el correo detenido (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenRevisor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/partidos/{{partidoId}}/revisiones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"OBSERVADO\",\n  \"motivo\": \"Falta la firma del representante.\",\n  \"version\": {{version}}\n}"
+            }
+          }
+        },
+        {
+          "name": "09 El trámite quedó confirmado (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Está observado', () => pm.expect(pm.response.json().estado).to.eql(\"OBSERVADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/partidos/{{partidoId}}"
+          }
+        },
+        {
+          "name": "10 Esperar la notificación fallida (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const lista = pm.response.json().contenido || [];",
+                  "const buscada = lista.find(n => n.tramite === 'PARTIDO'",
+                  "    && n.referenciaId === Number(pm.collectionVariables.get('partidoId'))",
+                  "    && n.estadoTramite === 'OBSERVADO');",
+                  "const intentos = Number(pm.collectionVariables.get('intentos') || 0) + 1;",
+                  "if (!buscada && pm.response.code === 200 && intentos < 20) {",
+                  "    pm.collectionVariables.set('intentos', String(intentos));",
+                  "    pm.execution.setNextRequest(pm.info.requestName);",
+                  "} else {",
+                  "    pm.collectionVariables.set('intentos', '0');",
+                  "    pm.test('Responde 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "    pm.test('La notificación está FALLIDA', () => pm.expect(buscada).to.be.an('object'));",
+                  "    pm.test('Guarda el error', () => pm.expect(buscada.ultimoError).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones?estado=FALLIDA"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Correo restablecido",
+      "item": [
+        {
+          "name": "01 Login del administrador (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('tokenAdmin', String(pm.response.json().token));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "02 Login del revisor (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('tokenRevisor', String(pm.response.json().token));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{revisor}}\",\n  \"contrasena\": \"{{claveRevisor}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "03 Login del representante (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('token', String(pm.response.json().token));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{cuiRepresentante}}\",\n  \"contrasena\": \"{{clave}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "04 Mi partido (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('partidoId', String(pm.response.json().contenido[0].id));",
+                  "pm.collectionVariables.set('version', String(pm.response.json().contenido[0].version));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitudes/partidos"
+          }
+        },
+        {
+          "name": "05 Buscar la notificación fallida (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const lista = pm.response.json().contenido || [];",
+                  "const buscada = lista.find(n => n.tramite === 'PARTIDO'",
+                  "    && n.referenciaId === Number(pm.collectionVariables.get('partidoId'))",
+                  "    && n.estadoTramite === 'OBSERVADO');",
+                  "const intentos = Number(pm.collectionVariables.get('intentos') || 0) + 1;",
+                  "if (!buscada && pm.response.code === 200 && intentos < 20) {",
+                  "    pm.collectionVariables.set('intentos', String(intentos));",
+                  "    pm.execution.setNextRequest(pm.info.requestName);",
+                  "} else {",
+                  "    pm.collectionVariables.set('intentos', '0');",
+                  "    pm.test('Responde 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "    pm.test('La notificación está FALLIDA', () => pm.expect(buscada).to.be.an('object'));",
+                  "    pm.collectionVariables.set('notificacionId', String(buscada.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones?estado=FALLIDA"
+          }
+        },
+        {
+          "name": "06 Reintentar (202)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 202', () => pm.expect(pm.response.code).to.be.oneOf([202]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/{{notificacionId}}/reintentos"
+          }
+        },
+        {
+          "name": "07 Esperar la notificación enviada (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const lista = pm.response.json().contenido || [];",
+                  "const buscada = lista.find(n => n.tramite === 'PARTIDO'",
+                  "    && n.referenciaId === Number(pm.collectionVariables.get('partidoId'))",
+                  "    && n.estadoTramite === 'OBSERVADO');",
+                  "const intentos = Number(pm.collectionVariables.get('intentos') || 0) + 1;",
+                  "if (!buscada && pm.response.code === 200 && intentos < 20) {",
+                  "    pm.collectionVariables.set('intentos', String(intentos));",
+                  "    pm.execution.setNextRequest(pm.info.requestName);",
+                  "} else {",
+                  "    pm.collectionVariables.set('intentos', '0');",
+                  "    pm.test('Responde 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "    pm.test('La notificación está ENVIADA', () => pm.expect(buscada).to.be.an('object'));",
+                  "    pm.test('Cuenta los dos intentos', () => pm.expect(buscada.intentos).to.eql(2));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones?estado=ENVIADA"
+          }
+        },
+        {
+          "name": "08 Reintentar una ya enviada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/{{notificacionId}}/reintentos"
+          }
+        },
+        {
+          "name": "09 Corregir y reenviar partido (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('version', String(pm.response.json().version));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/partidos/{{partidoId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nombre",
+                  "type": "text",
+                  "value": "Frente de Prueba"
+                },
+                {
+                  "key": "siglas",
+                  "type": "text",
+                  "value": "FDP"
+                },
+                {
+                  "key": "telefono",
+                  "type": "text",
+                  "value": "55500002"
+                },
+                {
+                  "key": "version",
+                  "type": "text",
+                  "value": "{{version}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10 Rechazar sin motivo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+                  "pm.test('Código motivo-obligatorio', () => pm.expect(pm.response.json().codigo).to.eql('motivo-obligatorio'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenRevisor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/partidos/{{partidoId}}/revisiones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RECHAZADO\",\n  \"motivo\": \"\",\n  \"version\": {{version}}\n}"
+            }
+          }
+        },
+        {
+          "name": "11 Rechazar partido (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Está rechazado', () => pm.expect(pm.response.json().estado).to.eql(\"RECHAZADO\"));",
+                  "pm.collectionVariables.set('version', String(pm.response.json().version));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenRevisor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/partidos/{{partidoId}}/revisiones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RECHAZADO\",\n  \"motivo\": \"La documentación no es válida.\",\n  \"version\": {{version}}\n}"
+            }
+          }
+        },
+        {
+          "name": "12 Corregir un partido rechazado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+                  "pm.test('Código solicitud-no-editable', () => pm.expect(pm.response.json().codigo).to.eql('solicitud-no-editable'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/partidos/{{partidoId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nombre",
+                  "type": "text",
+                  "value": "Frente de Prueba"
+                },
+                {
+                  "key": "siglas",
+                  "type": "text",
+                  "value": "FDP"
+                },
+                {
+                  "key": "telefono",
+                  "type": "text",
+                  "value": "55500002"
+                },
+                {
+                  "key": "version",
+                  "type": "text",
+                  "value": "{{version}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "eleccion",
+      "value": "EG-PRUEBA"
+    },
+    {
+      "key": "admin",
+      "value": "admin"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "admin-demo-2027"
+    },
+    {
+      "key": "revisor",
+      "value": "revisor1"
+    },
+    {
+      "key": "claveRevisor",
+      "value": "revisor-demo-2027"
+    },
+    {
+      "key": "clave",
+      "value": "clave-de-prueba"
+    },
+    {
+      "key": "cuiRepresentante",
+      "value": "3000377970104"
+    },
+    {
+      "key": "correoRepresentante",
+      "value": "representante2@example.com"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenRevisor",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "partidoId",
+      "value": ""
+    },
+    {
+      "key": "version",
+      "value": "0"
+    },
+    {
+      "key": "notificacionId",
+      "value": ""
+    },
+    {
+      "key": "intentos",
+      "value": "0"
+    }
+  ]
+}

@@ -1,41 +1,168 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en .env.
-# La elección debe estar PROGRAMADA y dentro del plazo. La colección 08 de Postman recorre
-# también los pasos previos: candidaturas, mesa, reloj y transición.
+# Ejecute antes 01, 04, 05 y 06, en la misma base: usa su elección, sus tokens y su partido.
 
-### 1. Registrar a un residente de Guatemala: 201
+### 1. Inscribir candidatura a presidencia: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="cui"
+
+3615917650103
+--limite
+Content-Disposition: form-data; name="cargo"
+
+PRESIDENCIA
+--limite
+Content-Disposition: form-data; name="fotografia"; filename="foto.png"
+
+< ../demo/minio/archivos/foto.png
+--limite
+Content-Disposition: form-data; name="documento"; filename="documento.pdf"
+
+< ../demo/minio/archivos/documento.pdf
+--limite--
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+    client.global.set("presidencialId", response.body.id);
+%}
+
+### 2. Aprobarla: 200
+POST {{baseUrl}}/api/candidaturas/{{presidencialId}}/revisiones
+Authorization: Bearer {{tokenRevisor}}
+Content-Type: application/json
+
+{"estado": "APROBADO", "version": 0}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 3. Simular una fecha posterior al límite de candidaturas: 200
+PUT {{baseUrl}}/api/clock
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "2027-03-02T08:00:00"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 4. Programar la elección: 200
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "PROGRAMADA"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 5. Registrar a un residente de Guatemala: 201
 POST {{baseUrl}}/api/auth/registro
 Content-Type: application/json
 
 {"cui": "{{cuiVotante}}", "correo": "votante@example.com", "contrasena": "{{clave}}"}
 
-### 2. Login del votante: 200
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 6. Login del votante: 200
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {"username": "{{cuiVotante}}", "contrasena": "{{clave}}"}
 
-> {% client.global.set("tokenVotante", response.body.token); %}
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenVotante", response.body.token);
+%}
 
-### 3. Empadronarse: 201
+### 7. Empadronarse: 201
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenVotante}}
 
-### 4. Empadronarse dos veces: 409
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 8. Empadronarse dos veces: 409
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenVotante}}
 
-### 5. Consultar mi asignación: 200
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código ya-empadronado", () =>
+        client.assert(response.body.codigo === "ya-empadronado", "Otro código de error"));
+%}
+
+### 9. Consultar mi asignación: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenVotante}}
 
-### 6. Padrón de un municipio, administrador: 200
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 10. Padrón de un municipio, administrador: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/padron?municipio=0101
 Authorization: Bearer {{tokenAdmin}}
 
-### 7. Padrón con rol ciudadano: 403
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 11. Padrón con rol ciudadano: 403
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/padron
 Authorization: Bearer {{tokenVotante}}
 
-### 8. Ocupación por mesa, administrador: 200
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+    client.test("Código acceso-denegado", () =>
+        client.assert(response.body.codigo === "acceso-denegado", "Otro código de error"));
+%}
+
+### 12. Ocupación por mesa, administrador: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/ocupacion?nivel=MESA
 Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 13. Residente de un municipio sin centros: 422
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 422", () =>
+        client.assert(response.status === 422, "Respondió " + response.status));
+    client.test("Código municipio-sin-centros", () =>
+        client.assert(response.body.codigo === "municipio-sin-centros", "Otro código de error"));
+%}
+
+### 14. Volver a la hora real: 200
+POST {{baseUrl}}/api/clock/reset
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}

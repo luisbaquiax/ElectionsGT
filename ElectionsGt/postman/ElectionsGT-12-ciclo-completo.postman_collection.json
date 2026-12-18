@@ -1,0 +1,692 @@
+{
+  "info": {
+    "name": "ElectionsGT 12 Ciclo completo",
+    "description": "Continúa después de la 08, en la misma base: abre la elección, vota, cierra y publica.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Login del administrador (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.collectionVariables.set('tokenAdmin', String(pm.response.json().token));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{admin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "02 Login del empadronado (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.collectionVariables.set('tokenVotante', String(pm.response.json().token));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{cuiVotante}}\",\n  \"contrasena\": \"{{clave}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "03 Login de un ciudadano no empadronado (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.collectionVariables.set('token', String(pm.response.json().token));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{cui}}\",\n  \"contrasena\": \"{{clave}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "04 Abrir antes de la jornada (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+              "pm.test('Código transicion-fuera-de-fecha', () => pm.expect(pm.response.json().codigo).to.eql('transicion-fuera-de-fecha'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/transiciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"ABIERTA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "05 Simular el inicio de la jornada (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/clock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dateTime\": \"2027-06-27T07:00:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "06 Votar antes de abrir (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+              "pm.test('Código eleccion-estado-no-permitido', () => pm.expect(pm.response.json().codigo).to.eql('eleccion-estado-no-permitido'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenVotante}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/votos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"selecciones\": [\n    {\n      \"cargo\": \"PRESIDENCIA\",\n      \"votoEnBlanco\": true\n    },\n    {\n      \"cargo\": \"ALCALDIA\",\n      \"votoEnBlanco\": true\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "07 Abrir la elección (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Está abierta', () => pm.expect(pm.response.json().estado).to.eql(\"ABIERTA\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/transiciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"ABIERTA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "08 Empadronarse con la elección abierta (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+              "pm.test('Código eleccion-estado-no-permitido', () => pm.expect(pm.response.json().codigo).to.eql('eleccion-estado-no-permitido'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento"
+      }
+    },
+    {
+      "name": "09 Votar sin estar empadronado (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));",
+              "pm.test('Código no-empadronado', () => pm.expect(pm.response.json().codigo).to.eql('no-empadronado'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/votos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"selecciones\": [\n    {\n      \"cargo\": \"PRESIDENCIA\",\n      \"votoEnBlanco\": true\n    },\n    {\n      \"cargo\": \"ALCALDIA\",\n      \"votoEnBlanco\": true\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "10 Consultar mi papeleta (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.collectionVariables.set('presidencia', String(pm.response.json().presidencia[0].candidaturaId));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenVotante}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/papeleta"
+      }
+    },
+    {
+      "name": "11 Votar (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenVotante}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/votos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"selecciones\": [\n    {\n      \"cargo\": \"PRESIDENCIA\",\n      \"candidaturaId\": {{presidencia}}\n    },\n    {\n      \"cargo\": \"ALCALDIA\",\n      \"votoEnBlanco\": true\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "12 Votar dos veces (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+              "pm.test('Código ya-voto', () => pm.expect(pm.response.json().codigo).to.eql('ya-voto'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenVotante}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/votos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"selecciones\": [\n    {\n      \"cargo\": \"PRESIDENCIA\",\n      \"candidaturaId\": {{presidencia}}\n    },\n    {\n      \"cargo\": \"ALCALDIA\",\n      \"votoEnBlanco\": true\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "13 Participación, anónima (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Un empadronado', () => pm.expect(pm.response.json().contenido[0].empadronados).to.eql(1));",
+              "pm.test('Una papeleta', () => pm.expect(pm.response.json().contenido[0].papeletas).to.eql(1));",
+              "pm.test('Sin abstención', () => pm.expect(pm.response.json().contenido[0].abstencion).to.eql(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/participacion"
+      }
+    },
+    {
+      "name": "14 Simular el cierre de la jornada (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/clock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dateTime\": \"2027-06-27T18:00:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "15 Cerrar la elección (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Está cerrada', () => pm.expect(pm.response.json().estado).to.eql(\"CERRADA\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/transiciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"CERRADA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "16 Verificar los totales (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Los totales coinciden', () => pm.expect(pm.response.json().coincide).to.eql(true));",
+              "pm.test('Una papeleta', () => pm.expect(pm.response.json().papeletas).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/resultados/verificacion"
+      }
+    },
+    {
+      "name": "17 Publicar los preliminares (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"PRELIMINAR\"\n}"
+        }
+      }
+    },
+    {
+      "name": "18 Publicar los definitivos (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"DEFINITIVO\"\n}"
+        }
+      }
+    },
+    {
+      "name": "19 La elección quedó publicada (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Está publicada', () => pm.expect(pm.response.json().estado).to.eql(\"PUBLICADA\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}"
+      }
+    },
+    {
+      "name": "20 Resultados en JSON (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Son definitivos', () => pm.expect(pm.response.json().estado).to.eql(\"DEFINITIVO\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=NACIONAL"
+      }
+    },
+    {
+      "name": "21 Resultados en PDF (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/pdf"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/resultados"
+      }
+    },
+    {
+      "name": "22 Volver a la hora real (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/clock/reset"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "eleccion",
+      "value": "EG-PRUEBA"
+    },
+    {
+      "key": "admin",
+      "value": "admin"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "admin-demo-2027"
+    },
+    {
+      "key": "clave",
+      "value": "clave-de-prueba"
+    },
+    {
+      "key": "cui",
+      "value": "0010043860905"
+    },
+    {
+      "key": "cuiVotante",
+      "value": "2884964280101"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenVotante",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "presidencia",
+      "value": ""
+    }
+  ]
+}

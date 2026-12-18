@@ -1,0 +1,82 @@
+# Entorno aislado de las pruebas de API. Lo usa pruebas-api/ejecutar.sh (ver docs/pruebas-api.md).
+# No publica puertos y tiene volúmenes propios: puede convivir con la aplicación y la demostración.
+services:
+  app:
+    image: ${IMAGEN_PRUEBAS:-elections-gt:pruebas}
+    container_name: !reset null
+    ports: !reset []
+    restart: "no"
+    environment:
+      # Cuentas ficticias: las mismas de la demostración.
+      ADMIN_USERNAME: admin
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: admin-demo-2027
+      REVISOR1_USERNAME: revisor1
+      REVISOR1_EMAIL: revisor1@example.com
+      REVISOR1_PASSWORD: revisor-demo-2027
+      REVISOR2_USERNAME: revisor2
+      REVISOR2_EMAIL: revisor2@example.com
+      REVISOR2_PASSWORD: revisor-demo-2027
+      RELOJ_CONFIGURABLE: "true"
+      # Mailpit recibe los correos; nunca se usa el SMTP de .env.
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_REMITENTE: pruebas@example.com
+      MAIL_SMTP_AUTH: "false"
+      MAIL_SMTP_STARTTLS: "false"
+    depends_on:
+      mailpit:
+        condition: service_healthy
+
+  postgresql:
+    container_name: !reset null
+    ports: !reset []
+
+  minio:
+    container_name: !reset null
+    ports: !reset []
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    networks:
+      - elections-gt
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Ejecutores: solo arrancan con "docker compose run".
+  newman:
+    image: postman/newman:6.1.3-alpine
+    profiles: ["ejecutores"]
+    user: "${UID_PRUEBAS:-1000}:${GID_PRUEBAS:-1000}"
+    working_dir: /proyecto
+    volumes:
+      - ./postman:/proyecto/postman:ro
+      - ./demo/minio/archivos:/proyecto/demo/minio/archivos:ro
+      - ./target/pruebas-api:/reportes
+    networks:
+      - elections-gt
+
+  ijhttp:
+    image: jetbrains/intellij-http-client:2026.3.2
+    profiles: ["ejecutores"]
+    user: "${UID_PRUEBAS:-1000}:${GID_PRUEBAS:-1000}"
+    working_dir: /proyecto/http
+    volumes:
+      - ./http:/proyecto/http:ro
+      - ./pruebas-api/http-client.env.json:/pruebas/http-client.env.json:ro
+      - ./demo/minio/archivos:/proyecto/demo/minio/archivos:ro
+      - ./target/pruebas-api:/reportes
+    networks:
+      - elections-gt
+
+# Nombres explícitos: docker-compose.demo.yml fija los suyos y "down -v" borraría la demostración.
+volumes:
+  postgresql_data:
+    name: elections-gt-pruebas-postgresql
+  minio_data:
+    name: elections-gt-pruebas-minio

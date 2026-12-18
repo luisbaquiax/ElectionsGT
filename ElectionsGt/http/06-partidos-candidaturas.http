@@ -1,6 +1,5 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Sin los datos de demostración.
-# Ejecute antes el registro y login de 01-acceso.http, el login de 04-reloj.http y los pasos
-# 1 y 5 de 05-elecciones.http. El revisor se configura con REVISOR1_* en .env.
+# Ejecute antes 01-acceso.http, 04-reloj.http y 05-elecciones.http. El revisor se configura con REVISOR1_* en .env.
 
 ### 1. Login del revisor: 200
 POST {{baseUrl}}/api/auth/login
@@ -8,7 +7,11 @@ Content-Type: application/json
 
 {"username": "{{revisor}}", "contrasena": "{{claveRevisor}}"}
 
-> {% client.global.set("tokenRevisor", response.body.token); %}
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenRevisor", response.body.token);
+%}
 
 ### 2. Inscribir partido: 201
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
@@ -37,7 +40,11 @@ Content-Disposition: form-data; name="documentacion"; filename="documento.pdf"
 < ../demo/minio/archivos/documento.pdf
 --limite--
 
-> {% client.global.set("partidoId", response.body.id); %}
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+    client.global.set("partidoId", response.body.id);
+%}
 
 ### 3. Observar partido: 200
 POST {{baseUrl}}/api/partidos/{{partidoId}}/revisiones
@@ -45,6 +52,11 @@ Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
 {"estado": "OBSERVADO", "motivo": "El logotipo no es legible.", "version": 0}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
 
 ### 4. Corregir y reenviar; la documentación se conserva: 200
 PUT {{baseUrl}}/api/partidos/{{partidoId}}
@@ -73,12 +85,22 @@ Content-Disposition: form-data; name="logotipo"; filename="logo.png"
 < ../demo/minio/archivos/logo.png
 --limite--
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 5. Aprobar partido: 200
 POST {{baseUrl}}/api/partidos/{{partidoId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
 {"estado": "APROBADO", "version": 2}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
 
 ### 6. Aprobar dos veces: 409
 POST {{baseUrl}}/api/partidos/{{partidoId}}/revisiones
@@ -87,15 +109,39 @@ Content-Type: application/json
 
 {"estado": "APROBADO", "version": 3}
 
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código revision-no-permitida", () =>
+        client.assert(response.body.codigo === "revision-no-permitida", "Otro código de error"));
+%}
+
 ### 7. Partido con su historial: 200
 GET {{baseUrl}}/api/partidos/{{partidoId}}
 Authorization: Bearer {{token}}
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 8. Documentación sin token: 401
 GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
 
+> {%
+    client.test("Responde 401", () =>
+        client.assert(response.status === 401, "Respondió " + response.status));
+    client.test("Código no-autenticado", () =>
+        client.assert(response.body.codigo === "no-autenticado", "Otro código de error"));
+%}
+
 ### 9. Partidos aprobados, anónimo: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
 
 ### 10. Inscribir candidatura: 201
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
@@ -124,7 +170,11 @@ Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 < ../demo/minio/archivos/documento.pdf
 --limite--
 
-> {% client.global.set("candidaturaId", response.body.id); %}
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+    client.global.set("candidaturaId", response.body.id);
+%}
 
 ### 11. Alcaldía sin municipio: 400
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
@@ -149,6 +199,13 @@ Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 < ../demo/minio/archivos/documento.pdf
 --limite--
 
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+    client.test("Código municipio-no-corresponde", () =>
+        client.assert(response.body.codigo === "municipio-no-corresponde", "Otro código de error"));
+%}
+
 ### 12. Aprobar candidatura: 200
 POST {{baseUrl}}/api/candidaturas/{{candidaturaId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
@@ -156,9 +213,24 @@ Content-Type: application/json
 
 {"estado": "APROBADO", "version": 0}
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 13. Candidaturas aprobadas, anónimo: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas?cargo=ALCALDIA&municipio=0101
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
 
 ### 14. Mis solicitudes: 200
 GET {{baseUrl}}/api/solicitudes/candidaturas
 Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}

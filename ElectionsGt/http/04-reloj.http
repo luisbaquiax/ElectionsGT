@@ -6,7 +6,11 @@ Content-Type: application/json
 
 {"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
 
-> {% client.global.set("tokenAdmin", response.body.token); %}
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenAdmin", response.body.token);
+%}
 
 ### 2. Simular una fecha, en hora de Guatemala: 200
 PUT {{baseUrl}}/api/clock
@@ -15,10 +19,25 @@ Content-Type: application/json
 
 {"dateTime": "2027-06-27T07:00:00"}
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 3. Consultar el reloj: 200
 GET {{baseUrl}}/api/clock
 Authorization: Bearer {{tokenAdmin}}
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 4. Volver a la hora real: 200
 POST {{baseUrl}}/api/clock/reset
 Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}

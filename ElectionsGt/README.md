@@ -57,29 +57,21 @@ Compose configura la conexión. Para ejecutar la aplicación fuera de Compose, d
 
 ## Peticiones
 
-Importe `postman/ElectionsGT.postman_collection.json` en Postman y ejecútela en orden.
-La carpeta `04 Archivos` requiere los datos de demostración. La `06 Elecciones, centros y mesas`
-se ejecuta sin ellos, porque ya traen una elección abierta y solo puede haber una sin publicar.
+Las colecciones de Postman (`postman/`) y los archivos `.http` recorren todos los flujos, con casos
+negativos. Para ejecutarlos con un solo comando, en un entorno aislado que se borra al terminar:
 
-`postman/ElectionsGT-07-partidos-candidaturas.postman_collection.json` es una colección aparte que
-recorre partidos y candidaturas. Úsela sin los datos de demostración y con una base nueva:
+```sh
+./pruebas-api/ejecutar.sh
+```
 
-1. Defina `ADMIN_*` y `REVISOR1_*` en `.env` y copie usuarios y claves a las variables de la
-   colección.
-2. Si Postman no encuentra los archivos, selecciónelos de `demo/minio/archivos` o ponga esta
-   carpeta como directorio de trabajo.
-3. Ejecute las peticiones en orden.
+Solo requiere Docker y las credenciales de RENAP en `.env`. El orden es este, con una base nueva
+para cada bloque:
 
-`postman/ElectionsGT-08-empadronamiento.postman_collection.json` continúa en la misma base, después
-de la 07. Completa los requisitos, programa la elección y recorre el empadronamiento, el padrón y la
-ocupación. Requiere `RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
+1. **Sin datos ficticios:** `ElectionsGT` (menos `04 Archivos`), 07, 11, 08, 09 y 12.
+2. **Con datos de demostración:** `ElectionsGT` (solo `04 Archivos`) y 10.
 
-`postman/ElectionsGT-09-notificaciones.postman_collection.json` muestra las notificaciones que generan
-la 07 y la 08, y permite reintentar una fallida.
-
-`postman/ElectionsGT-10-votacion.postman_collection.json` vota, cierra la elección y publica los
-resultados en JSON y PDF. Al contrario que las anteriores, usa los datos de demostración. Requiere
-`RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
+El detalle de cada flujo, el orden de los `.http` y la ejecución manual en Postman o IntelliJ están
+en [docs/pruebas-api.md](docs/pruebas-api.md).
 
 ## Correo
 
@@ -87,9 +79,10 @@ Las revisiones y los empadronamientos envían un correo a la cuenta del ciudadan
 `MAIL_*` como en `.env.example`; en Gmail, `MAIL_PASSWORD` es una contraseña de aplicación y
 `MAIL_SMTP_STARTTLS=true` es obligatorio.
 
-Antes de ejecutar las colecciones, cambie `correo` (07) y `correoVotante` (08) por direcciones propias:
-las de `example.com` rebotan. En Gmail sirven alias como `cuenta+votante@gmail.com`. No suba a Git
-la colección con sus direcciones.
+Las pruebas automáticas no usan este correo. Antes de ejecutar las colecciones a mano, cambie `correo`
+(07), `correoRepresentante` (11) y `correoVotante` (08) por direcciones propias: las de `example.com`
+rebotan. En Gmail sirven alias como `cuenta+votante@gmail.com`. No suba a Git la colección con sus
+direcciones.
 
 Para mostrar un fallo controlado, arranque con `MAIL_PORT=1` y haga un trámite: se confirma y su
 notificación queda `FALLIDA`. Restaure el puerto, reinicie y reinténtela con la colección 09.

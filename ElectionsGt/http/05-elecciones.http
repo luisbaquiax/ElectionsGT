@@ -18,11 +18,26 @@ Content-Type: application/json
   }
 }
 
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
 ### 2. Listar elecciones, anónimo: 200
 GET {{baseUrl}}/api/elecciones?pagina=0&tamano=20
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 3. Consultar elección: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
 
 ### 4. Modificar elección: 200
 PUT {{baseUrl}}/api/elecciones/{{eleccion}}
@@ -41,6 +56,11 @@ Content-Type: application/json
   "version": 0
 }
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 5. Crear centro: 201
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
 Authorization: Bearer {{tokenAdmin}}
@@ -54,6 +74,11 @@ Content-Type: application/json
   "municipio": "0101"
 }
 
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
 ### 6. Crear mesa: 201
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas
 Authorization: Bearer {{tokenAdmin}}
@@ -64,13 +89,28 @@ Content-Type: application/json
   "capacidad": 300
 }
 
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
 ### 7. Listar centros con ocupación: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/centros
 Authorization: Bearer {{tokenAdmin}}
 
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
 ### 8. Listar mesas disponibles: 200
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas
 Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
 
 ### 9. Programar antes de la fecha: 409
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
@@ -81,10 +121,84 @@ Content-Type: application/json
   "estado": "PROGRAMADA"
 }
 
-### 10. Eliminar mesa: 204
-DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas/M1
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código transicion-fuera-de-fecha", () =>
+        client.assert(response.body.codigo === "transicion-fuera-de-fecha", "Otro código de error"));
+%}
+
+### 10. Segunda elección sin publicar: 409
+POST {{baseUrl}}/api/elecciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "EG-OTRA",
+  "nombre": "Otra elección",
+  "calendario": {
+    "limitePartidos": "2027-02-01T00:00:00",
+    "limiteCandidaturas": "2027-03-01T00:00:00",
+    "limiteEmpadronamiento": "2027-05-01T00:00:00",
+    "inicioJornada": "2027-06-27T07:00:00",
+    "cierreJornada": "2027-06-27T18:00:00"
+  }
+}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código eleccion-en-curso", () =>
+        client.assert(response.body.codigo === "eleccion-en-curso", "Otro código de error"));
+%}
+
+### 11. Crear un centro que se eliminará: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "CV-0102",
+  "nombre": "Centro temporal",
+  "direccion": "Calle real",
+  "departamento": "01",
+  "municipio": "0102"
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 12. Crear su mesa: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "M1",
+  "capacidad": 300
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 13. Eliminar mesa: 204
+DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
 Authorization: Bearer {{tokenAdmin}}
 
-### 11. Eliminar centro: 204
-DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101
+> {%
+    client.test("Responde 204", () =>
+        client.assert(response.status === 204, "Respondió " + response.status));
+%}
+
+### 14. Eliminar centro: 204
+DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102
 Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 204", () =>
+        client.assert(response.status === 204, "Respondió " + response.status));
+%}
