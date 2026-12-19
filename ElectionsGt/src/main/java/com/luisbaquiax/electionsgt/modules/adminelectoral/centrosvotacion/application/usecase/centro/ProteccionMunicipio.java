@@ -10,13 +10,13 @@ import org.springframework.stereotype.Component;
 /** Un municipio con candidaturas a alcaldía activas no puede quedarse sin centros. */
 @Component
 @RequiredArgsConstructor
-class ProteccionMunicipio {
+public class ProteccionMunicipio {
 
     private final ICentroRepository centros;
     private final ICandidaturaConsulta candidaturas;
 
     /** Requiere la elección bloqueada en exclusiva. */
-    void exigirQuePuedaRetirarse(Centro centro) {
+    public void exigirQuePuedaRetirarse(Centro centro) {
         if (!centros.hayOtroEnMunicipio(centro)
                 && candidaturas.hayAlcaldiaActiva(centro.eleccionId(), centro.municipio()))
             throw new ConflictException(

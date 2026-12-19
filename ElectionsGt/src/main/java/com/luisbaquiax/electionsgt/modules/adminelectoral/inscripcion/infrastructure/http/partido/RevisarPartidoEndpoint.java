@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.http.partido;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.SolicitanteHttp;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.RevisarPartidoUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.revisar.RevisarPartidoUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.http.solicitud.RevisionRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

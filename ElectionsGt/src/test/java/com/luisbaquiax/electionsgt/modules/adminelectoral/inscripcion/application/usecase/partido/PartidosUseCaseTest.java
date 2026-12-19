@@ -8,6 +8,10 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.application.EscenarioSolicitudes;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.application.Solicitante;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.FiltroPartidos;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.consultar.ConsultarPartidos;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.corregir.CorregirPartidoUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.inscribir.InscribirPartidoUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.revisar.RevisarPartidoUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.solicitud.RevisionCommand;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Partido;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.PartidoDetalle;

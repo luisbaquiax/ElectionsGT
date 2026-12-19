@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.http;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.SolicitanteHttp;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.usecase.ConsultarPadron;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.usecase.consultar.ConsultarPadron;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

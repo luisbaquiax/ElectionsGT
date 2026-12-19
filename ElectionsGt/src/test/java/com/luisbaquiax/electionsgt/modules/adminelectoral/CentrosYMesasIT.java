@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.CrearEleccionUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.crear.CrearEleccionUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.DatosEleccionCommand;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ITerritorioLookup;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.MunicipioResumen;

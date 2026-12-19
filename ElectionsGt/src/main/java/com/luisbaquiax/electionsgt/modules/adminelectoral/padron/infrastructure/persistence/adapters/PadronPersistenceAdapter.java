@@ -5,7 +5,7 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.applic
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Paginacion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Restricciones;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.port.out.IPadronRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.usecase.EmpadronarUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.usecase.empadronar.EmpadronarUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.Empadronamiento;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.EmpadronamientoDetalle;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.persistence.mappers.EmpadronamientoPersistenceMapper;

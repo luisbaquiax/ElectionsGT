@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.http.mesa;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.mesa.ConsultarMesas;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.mesa.consultar.ConsultarMesas;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import io.swagger.v3.oas.annotations.Operation;

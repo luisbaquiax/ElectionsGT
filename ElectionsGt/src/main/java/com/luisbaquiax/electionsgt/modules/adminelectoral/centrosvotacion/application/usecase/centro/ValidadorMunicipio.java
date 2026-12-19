@@ -8,11 +8,11 @@ import org.springframework.stereotype.Component;
 /** Puede llamar a RENAP: no debe usarse dentro de una transacción. */
 @Component
 @RequiredArgsConstructor
-class ValidadorMunicipio {
+public class ValidadorMunicipio {
 
     private final ITerritorioLookup territorios;
 
-    void validar(String departamento, String municipio) {
+    public void validar(String departamento, String municipio) {
         boolean valido = territorios.buscarMunicipio(municipio)
                 .filter(encontrado -> encontrado.codigoDepartamento().equals(departamento))
                 .isPresent();

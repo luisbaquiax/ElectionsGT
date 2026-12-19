@@ -11,13 +11,13 @@ import org.springframework.stereotype.Component;
 /** Localiza el centro cuyas mesas se van a cambiar. */
 @Component
 @RequiredArgsConstructor
-class UbicacionMesas {
+public class UbicacionMesas {
 
     private final IEleccionRepository elecciones;
     private final ICentroRepository centros;
 
     /** Bloquea la elección en exclusiva y exige que siga en CONFIGURACION. */
-    Centro bloquearParaCambios(String codigoEleccion, String codigoCentro) {
+    public Centro bloquearParaCambios(String codigoEleccion, String codigoCentro) {
         Eleccion eleccion = elecciones.bloquear(codigoEleccion)
                 .orElseThrow(NoEncontrado::eleccion);
         eleccion.exigirConfiguracion();

@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.http;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.usecase.ConsultarPadron;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.usecase.consultar.ConsultarPadron;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import io.swagger.v3.oas.annotations.Operation;

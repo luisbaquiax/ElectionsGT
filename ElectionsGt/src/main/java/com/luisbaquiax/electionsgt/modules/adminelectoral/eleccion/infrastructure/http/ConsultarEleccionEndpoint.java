@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.infrastructure.http;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.ConsultarEleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.consultar.ConsultarEleccion;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import io.swagger.v3.oas.annotations.Operation;

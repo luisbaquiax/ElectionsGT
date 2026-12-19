@@ -12,6 +12,10 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.application.Soli
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.application.VerificadorCiudadano;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.FiltroCandidaturas;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.ICandidaturaRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.candidatura.consultar.ConsultarCandidaturas;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.candidatura.corregir.CorregirCandidaturaUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.candidatura.inscribir.InscribirCandidaturaUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.candidatura.revisar.RevisarCandidaturaUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.solicitud.RevisionCommand;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Candidatura;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.CandidaturaDetalle;

@@ -2,6 +2,9 @@ package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.appli
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.ICentroRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.crear.CrearCentroUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.eliminar.EliminarCentroUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.modificar.ModificarCentroUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Centro;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.CentroConOcupacion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.DatosElectorales;

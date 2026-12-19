@@ -21,17 +21,17 @@ import java.util.stream.Collectors;
 /** Agrega a cada candidatura su partido, el código de su elección y su historial. */
 @Component
 @RequiredArgsConstructor
-class DetalleCandidaturas {
+public class DetalleCandidaturas {
 
     private final IEleccionRepository elecciones;
     private final IPartidoRepository partidos;
     private final IRevisionRepository revisiones;
 
-    CandidaturaDetalle de(Candidatura candidatura) {
+    public CandidaturaDetalle de(Candidatura candidatura) {
         return de(List.of(candidatura)).getFirst();
     }
 
-    Pagina<CandidaturaDetalle> de(Pagina<Candidatura> pagina) {
+    public Pagina<CandidaturaDetalle> de(Pagina<Candidatura> pagina) {
         return new Pagina<>(
                 de(pagina.contenido()),
                 pagina.pagina(),

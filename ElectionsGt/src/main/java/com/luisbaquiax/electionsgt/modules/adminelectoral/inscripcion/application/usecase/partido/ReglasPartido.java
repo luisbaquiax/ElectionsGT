@@ -14,7 +14,7 @@ public class ReglasPartido {
     private final IPartidoRepository partidos;
 
     /** @param propioId partido que se corrige, o nulo si es nuevo */
-    void exigirUnico(
+    public void exigirUnico(
             long eleccionId,
             Long propioId,
             DatosPartidoCommand datos,

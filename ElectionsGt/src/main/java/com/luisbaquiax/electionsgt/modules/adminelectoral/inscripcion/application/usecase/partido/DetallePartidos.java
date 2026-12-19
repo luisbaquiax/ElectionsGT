@@ -18,16 +18,16 @@ import java.util.stream.Collectors;
 /** Agrega a cada partido el código de su elección y su historial. */
 @Component
 @RequiredArgsConstructor
-class DetallePartidos {
+public class DetallePartidos {
 
     private final IEleccionRepository elecciones;
     private final IRevisionRepository revisiones;
 
-    PartidoDetalle de(Partido partido) {
+    public PartidoDetalle de(Partido partido) {
         return de(List.of(partido)).getFirst();
     }
 
-    List<PartidoDetalle> de(List<Partido> partidos) {
+    public List<PartidoDetalle> de(List<Partido> partidos) {
         Map<Long, List<Revision>> historiales = revisiones.buscar(
                 TipoTramite.PARTIDO,
                 partidos.stream().map(Partido::id).toList());

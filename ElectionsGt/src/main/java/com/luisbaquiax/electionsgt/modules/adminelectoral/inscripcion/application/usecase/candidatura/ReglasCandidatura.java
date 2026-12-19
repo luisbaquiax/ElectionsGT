@@ -22,7 +22,7 @@ public class ReglasCandidatura {
     private final ICentroRepository centros;
     private final ICandidaturaRepository candidaturas;
 
-    static void exigirMunicipio(DatosCandidaturaCommand datos) {
+    public static void exigirMunicipio(DatosCandidaturaCommand datos) {
         boolean requerido = datos.cargo() == Cargo.ALCALDIA;
         if (requerido != (datos.municipio() != null))
             throw new ValidationException(
@@ -32,7 +32,7 @@ public class ReglasCandidatura {
                             : "La candidatura a presidencia no lleva municipio.");
     }
 
-    Partido partidoAprobadoDe(long eleccionId, Cui representante) {
+    public Partido partidoAprobadoDe(long eleccionId, Cui representante) {
         return partidos.buscarActivoDe(eleccionId, representante)
                 .filter(partido -> partido.estado() == EstadoSolicitud.APROBADO)
                 .orElseThrow(() -> new BusinessRuleException(
@@ -45,7 +45,7 @@ public class ReglasCandidatura {
      *
      * @param propiaId candidatura que se corrige, o nulo si es nueva
      */
-    void exigirPermitida(Partido partido, Long propiaId, DatosCandidaturaCommand datos) {
+    public void exigirPermitida(Partido partido, Long propiaId, DatosCandidaturaCommand datos) {
         if (datos.ciudadano().equals(partido.representante()))
             throw new BusinessRuleException(
                     "candidato-es-representante",

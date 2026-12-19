@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.infrastructure.http;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.DatosEleccionCommand;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.ModificarEleccionUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.modificar.ModificarEleccionUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

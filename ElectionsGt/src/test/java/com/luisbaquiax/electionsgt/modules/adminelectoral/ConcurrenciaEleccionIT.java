@@ -4,11 +4,11 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.EleccionCerrada;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionControl;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionLookup;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.CrearCentroUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.crear.CrearCentroUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.DatosCentroCommand;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.EliminarCentroUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.CambiarEstadoUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.CrearEleccionUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.eliminar.EliminarCentroUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.cambiarestado.CambiarEstadoUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.crear.CrearEleccionUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.DatosEleccionCommand;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ITerritorioLookup;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.MunicipioResumen;

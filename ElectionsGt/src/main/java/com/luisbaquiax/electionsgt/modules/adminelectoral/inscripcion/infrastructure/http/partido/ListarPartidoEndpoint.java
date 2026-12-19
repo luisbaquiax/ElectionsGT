@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.http.partido;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.SolicitanteHttp;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.ConsultarPartidos;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.consultar.ConsultarPartidos;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.http.solicitud.FiltroEstadoRequest;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;

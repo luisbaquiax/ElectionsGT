@@ -3,6 +3,8 @@ package com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.DatosElectorales;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.port.out.IEleccionRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.crear.CrearEleccionUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.modificar.ModificarEleccionUseCase;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Eleccion;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
 import org.junit.jupiter.api.BeforeEach;
