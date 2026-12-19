@@ -5,7 +5,7 @@ import java.time.Instant;
 /**
  * El id es nulo hasta guardarla. Los cambios devuelven una copia.
  *
- * @param referenciaId  id del partido, la candidatura o el empadronamiento
+ * @param referenciaId  id de la cuenta, el partido, la candidatura o el empadronamiento
  * @param estadoTramite estado informado al destinatario
  * @param motivo        nulo si el trámite no lo lleva
  * @param ultimoError   nulo si no ha fallado o si ya se envió
@@ -17,7 +17,7 @@ public record Notificacion(
         long referenciaId,
         String estadoTramite,
         String motivo,
-        Mensaje mensaje,
+        Contenido contenido,
         EstadoEnvio estado,
         int intentos,
         String ultimoError,
@@ -30,7 +30,7 @@ public record Notificacion(
             long referenciaId,
             String estadoTramite,
             String motivo,
-            Mensaje mensaje,
+            Contenido contenido,
             Instant ahora) {
 
         return new Notificacion(
@@ -40,7 +40,7 @@ public record Notificacion(
                 referenciaId,
                 estadoTramite,
                 motivo,
-                mensaje,
+                contenido,
                 EstadoEnvio.PENDIENTE,
                 0,
                 null,
@@ -64,7 +64,7 @@ public record Notificacion(
                 referenciaId,
                 estadoTramite,
                 motivo,
-                mensaje,
+                contenido,
                 resultado,
                 intentos + 1,
                 error,

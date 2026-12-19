@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.voting.domain.models;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
 
 /**
  * Votos de una opción en un ámbito.

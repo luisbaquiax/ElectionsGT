@@ -2,14 +2,16 @@ package com.luisbaquiax.electionsgt.modules.users.application.usecase.registrar;
 
 import com.luisbaquiax.electionsgt.modules.renap.application.api.CiudadanoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ICiudadanoLookup;
-import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.BusinessRuleException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
+import com.luisbaquiax.electionsgt.modules.shared.Cui;
+import com.luisbaquiax.electionsgt.modules.users.application.api.events.CuentaRegistrada;
 import com.luisbaquiax.electionsgt.modules.users.application.port.out.IPasswordHasher;
 import com.luisbaquiax.electionsgt.modules.users.application.port.out.IUsuarioRepository;
 import com.luisbaquiax.electionsgt.modules.users.application.usecase.PoliticaContrasena;
 import com.luisbaquiax.electionsgt.modules.users.domain.models.Usuario;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -27,6 +29,7 @@ public class RegistrarCiudadanoUseCase {
     private final ICiudadanoLookup ciudadanos;
     private final IUsuarioRepository usuarios;
     private final IPasswordHasher passwordHasher;
+    private final ApplicationEventPublisher eventos;
     private final Clock reloj;
 
     public RegistrarCiudadanoResult ejecutar(RegistrarCiudadanoCommand command) {
@@ -47,6 +50,10 @@ public class RegistrarCiudadanoUseCase {
                 passwordHasher.hash(command.contrasena()),
                 reloj.instant()));
 
+        eventos.publishEvent(new CuentaRegistrada(
+                usuario.id(),
+                usuario.correo(),
+                usuario.creadoEn()));
         return new RegistrarCiudadanoResult(
                 usuario.id(),
                 usuario.username(),

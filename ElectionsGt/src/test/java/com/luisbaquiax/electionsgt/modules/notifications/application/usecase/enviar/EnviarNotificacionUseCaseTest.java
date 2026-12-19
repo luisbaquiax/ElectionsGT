@@ -2,7 +2,9 @@ package com.luisbaquiax.electionsgt.modules.notifications.application.usecase.en
 
 import com.luisbaquiax.electionsgt.modules.notifications.application.port.out.ICorreoSender;
 import com.luisbaquiax.electionsgt.modules.notifications.application.port.out.INotificacionRepository;
+import com.luisbaquiax.electionsgt.modules.notifications.application.port.out.IPlantillaCorreo;
 import com.luisbaquiax.electionsgt.modules.notifications.application.port.out.ResultadoEnvio;
+import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Contenido;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.EstadoEnvio;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Mensaje;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Notificacion;
@@ -13,6 +15,7 @@ import org.mockito.ArgumentCaptor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,12 +29,15 @@ import static org.mockito.Mockito.when;
 class EnviarNotificacionUseCaseTest {
 
     private static final Instant AHORA = Instant.parse("2027-01-15T14:30:00Z");
-    private static final Mensaje MENSAJE = new Mensaje("Asunto", "Cuerpo");
+    private static final Contenido CONTENIDO = new Contenido("Asunto", Map.of());
+    private static final Mensaje MENSAJE = new Mensaje("Asunto", "<p>Cuerpo</p>");
 
     private final INotificacionRepository notificaciones = mock(INotificacionRepository.class);
+    private final IPlantillaCorreo plantillas = mock(IPlantillaCorreo.class);
     private final ICorreoSender correo = mock(ICorreoSender.class);
     private final EnviarNotificacionUseCase enviar = new EnviarNotificacionUseCase(
             notificaciones,
+            plantillas,
             correo,
             new RegistroEnvio(notificaciones, Clock.fixed(AHORA, ZoneOffset.UTC)));
     private final Notificacion pendiente = Notificacion.pendiente(
@@ -40,7 +46,7 @@ class EnviarNotificacionUseCaseTest {
             5,
             "APROBADO",
             null,
-            MENSAJE,
+            CONTENIDO,
             AHORA);
 
     @Test
@@ -78,7 +84,7 @@ class EnviarNotificacionUseCaseTest {
                 5,
                 "APROBADO",
                 null,
-                MENSAJE,
+                CONTENIDO,
                 EstadoEnvio.PENDIENTE,
                 1,
                 "Sin conexión.",
@@ -90,6 +96,19 @@ class EnviarNotificacionUseCaseTest {
 
         assertThat(guardada().intentos()).isEqualTo(2);
         assertThat(guardada().ultimoError()).isNull();
+    }
+
+    @Test
+    void unaPlantillaConErroresQuedaFallidaParaReintentarla() {
+        existe(pendiente);
+        when(plantillas.llenar(any())).thenThrow(new IllegalStateException("plantilla"));
+
+        enviar.ejecutar(40);
+
+        assertThat(guardada().estado()).isEqualTo(EstadoEnvio.FALLIDA);
+        assertThat(guardada().ultimoError())
+                .isEqualTo("No se pudo generar el contenido del correo.");
+        verifyNoInteractions(correo);
     }
 
     @Test
@@ -114,6 +133,7 @@ class EnviarNotificacionUseCaseTest {
 
     private void existe(Notificacion notificacion) {
         when(notificaciones.buscar(40)).thenReturn(Optional.of(notificacion));
+        when(plantillas.llenar(notificacion)).thenReturn(MENSAJE);
     }
 
     private Notificacion guardada() {

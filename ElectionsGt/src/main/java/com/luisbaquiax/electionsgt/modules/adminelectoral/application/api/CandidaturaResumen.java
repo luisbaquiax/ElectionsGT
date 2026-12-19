@@ -1,5 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.application.api;
 
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
+
 /**
  * Candidatura aprobada.
  *

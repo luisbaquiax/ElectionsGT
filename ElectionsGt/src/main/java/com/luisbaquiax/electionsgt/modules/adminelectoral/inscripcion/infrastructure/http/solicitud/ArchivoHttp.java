@@ -1,0 +1,47 @@
+package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.http.solicitud;
+
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.solicitud.ArchivoSubido;
+import com.luisbaquiax.electionsgt.modules.files.application.api.ArchivoContenido;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+
+public final class ArchivoHttp {
+
+    private ArchivoHttp() {
+    }
+
+    public static ArchivoSubido leer(MultipartFile archivo) {
+        try {
+            return new ArchivoSubido(archivo.getOriginalFilename(), archivo.getBytes());
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
+    /** Devuelve nulo si no se envió. Un formulario puede mandar la parte vacía y sin nombre. */
+    public static ArchivoSubido leerOpcional(MultipartFile archivo) {
+        if (archivo == null)
+            return null;
+        String nombre = archivo.getOriginalFilename();
+        return archivo.isEmpty() && (nombre == null || nombre.isBlank()) ? null : leer(archivo);
+    }
+
+    public static ResponseEntity<byte[]> descargar(ArchivoContenido archivo) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(archivo.tipoContenido()))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(archivo.nombreOriginal(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString())
+                .body(archivo.contenido());
+    }
+}

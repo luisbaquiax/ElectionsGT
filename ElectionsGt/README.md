@@ -75,7 +75,8 @@ en [docs/pruebas-api.md](docs/pruebas-api.md).
 
 ## Correo
 
-Las revisiones y los empadronamientos envían un correo a la cuenta del ciudadano. En `.env`, defina
+Se envía un correo a la cuenta del ciudadano al registrarse, inscribir o corregir un partido o una
+candidatura, recibir una revisión y empadronarse. En `.env`, defina
 `MAIL_*` como en `.env.example`; en Gmail, `MAIL_PASSWORD` es una contraseña de aplicación y
 `MAIL_SMTP_STARTTLS=true` es obligatorio.
 

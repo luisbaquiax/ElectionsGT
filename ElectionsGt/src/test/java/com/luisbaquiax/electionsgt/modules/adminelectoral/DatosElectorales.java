@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.domain.models.Calendario;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Calendario;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Instant;

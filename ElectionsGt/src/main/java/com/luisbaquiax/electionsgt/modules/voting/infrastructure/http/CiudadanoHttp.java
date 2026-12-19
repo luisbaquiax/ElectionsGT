@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.voting.infrastructure.http;
 
-import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.UnauthenticatedException;
+import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /** Obtiene el CUI del token; nunca del cuerpo ni de la URL. */

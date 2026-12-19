@@ -1,16 +1,16 @@
 package com.luisbaquiax.electionsgt.modules.voting.application.usecase;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.CandidaturaResumen;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EleccionResumen;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronamientoResumen;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoEleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.ICandidaturaLookup;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionControl;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionLookup;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IPadronLookup;
-import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ElectionsException;
+import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.voting.application.port.out.IPapeletaRepository;
 import com.luisbaquiax.electionsgt.modules.voting.application.port.out.IParticipacionRepository;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;

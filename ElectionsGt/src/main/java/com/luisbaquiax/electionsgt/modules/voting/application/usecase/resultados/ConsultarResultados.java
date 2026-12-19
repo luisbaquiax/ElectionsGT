@@ -12,8 +12,8 @@ import com.luisbaquiax.electionsgt.modules.voting.application.port.out.IResultad
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.Conteo;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.EstadoPublicacion;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.Publicacion;
-import com.luisbaquiax.electionsgt.modules.voting.domain.models.ResultadoAmbito;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.ResultadoAmbito.VotosCandidatura;
+import com.luisbaquiax.electionsgt.modules.voting.domain.models.ResultadoAmbito;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

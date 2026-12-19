@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.voting.infrastructure.events;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EleccionCerrada;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.EleccionCerrada;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.escrutinio.EscrutarEleccionUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;

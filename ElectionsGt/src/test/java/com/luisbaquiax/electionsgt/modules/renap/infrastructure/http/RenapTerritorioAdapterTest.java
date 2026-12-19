@@ -1,7 +1,5 @@
 package com.luisbaquiax.electionsgt.modules.renap.infrastructure.http;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.DepartamentoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.MunicipioResumen;
 import com.luisbaquiax.electionsgt.modules.renap.infrastructure.config.ConfiguracionRenap;
@@ -10,6 +8,8 @@ import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.Externa
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceTimeoutException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.NotFoundException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ValidationException;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.voting.infrastructure.http.papeleta;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.CandidaturaResumen;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.papeleta.PapeletaDisponible;
 
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.notifications.infrastructure.events;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.CiudadanoEmpadronado;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.SolicitudRevisada;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.CiudadanoEmpadronado;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.SolicitudRevisada;
 import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.registrar.RegistrarNotificacionUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

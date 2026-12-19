@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoEleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.EscenarioVotacion;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto.VotoCommand.Opcion;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.Papeleta;

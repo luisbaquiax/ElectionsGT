@@ -1,10 +1,10 @@
 package com.luisbaquiax.electionsgt.modules.voting.infrastructure.http.resultados;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.CandidaturaResumen;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
-import com.luisbaquiax.electionsgt.modules.shared.HoraGuatemala;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
+import com.luisbaquiax.electionsgt.modules.shared.HoraGuatemala;
 import com.luisbaquiax.electionsgt.modules.voting.application.Paginacion;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.resultados.ResultadosPublicados;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.EstadoPublicacion;

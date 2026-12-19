@@ -1,13 +1,13 @@
 package com.luisbaquiax.electionsgt.modules.renap.infrastructure.http;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.CiudadanoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.infrastructure.config.ConfiguracionRenap;
 import com.luisbaquiax.electionsgt.modules.renap.infrastructure.config.PropiedadesRenap;
-import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceTimeoutException;
+import com.luisbaquiax.electionsgt.modules.shared.Cui;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

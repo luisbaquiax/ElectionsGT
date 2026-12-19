@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.shared.internal.config.security;
 
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.security.PropiedadesJwt;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

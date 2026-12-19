@@ -2,7 +2,7 @@ package com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EleccionResumen;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronamientoResumen;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoEleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.ICandidaturaLookup;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionControl;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IPadronLookup;

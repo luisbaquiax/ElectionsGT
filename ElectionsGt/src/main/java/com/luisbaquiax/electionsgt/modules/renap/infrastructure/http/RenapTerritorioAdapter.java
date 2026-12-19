@@ -1,12 +1,12 @@
 package com.luisbaquiax.electionsgt.modules.renap.infrastructure.http;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.DepartamentoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ITerritorioLookup;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.MunicipioResumen;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.NotFoundException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ValidationException;
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 
 import java.time.Duration;
 import java.util.List;

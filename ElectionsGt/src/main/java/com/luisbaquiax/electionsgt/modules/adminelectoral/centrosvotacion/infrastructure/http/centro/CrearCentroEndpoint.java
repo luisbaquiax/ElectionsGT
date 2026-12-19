@@ -1,0 +1,40 @@
+package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.http.centro;
+
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.CrearCentroUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.DatosCentroCommand;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+@Tag(name = "Centros de votación")
+class CrearCentroEndpoint {
+
+    private final CrearCentroUseCase crearCentro;
+
+    @PostMapping("/api/elecciones/{codigo}/centros")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
+    @Operation(summary = "Crea un centro en CONFIGURACION")
+    CentroResponse crear(
+            @PathVariable("codigo") String codigo,
+            @Valid @RequestBody CrearCentroRequest request) {
+
+        return CentroResponse.desde(crearCentro.ejecutar(new DatosCentroCommand(
+                codigo,
+                request.codigo(),
+                request.nombre(),
+                request.direccion(),
+                request.departamento(),
+                request.municipio())));
+    }
+}

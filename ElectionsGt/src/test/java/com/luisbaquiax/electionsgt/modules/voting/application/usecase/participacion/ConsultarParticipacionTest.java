@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.voting.application.usecase.participacion;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronadosMunicipio;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoEleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import com.luisbaquiax.electionsgt.modules.voting.application.FiltroAmbito;

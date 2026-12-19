@@ -1,0 +1,26 @@
+package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.mesa;
+
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.ICentroRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Centro;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.application.NoEncontrado;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.port.out.IEleccionRepository;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Eleccion;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+/** Localiza el centro cuyas mesas se van a cambiar. */
+@Component
+@RequiredArgsConstructor
+class UbicacionMesas {
+
+    private final IEleccionRepository elecciones;
+    private final ICentroRepository centros;
+
+    /** Bloquea la elección en exclusiva y exige que siga en CONFIGURACION. */
+    Centro bloquearParaCambios(String codigoEleccion, String codigoCentro) {
+        Eleccion eleccion = elecciones.bloquear(codigoEleccion)
+                .orElseThrow(NoEncontrado::eleccion);
+        eleccion.exigirConfiguracion();
+        return centros.buscar(eleccion.id(), codigoCentro).orElseThrow(NoEncontrado::centro);
+    }
+}

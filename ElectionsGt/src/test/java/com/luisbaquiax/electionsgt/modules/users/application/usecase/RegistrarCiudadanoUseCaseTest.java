@@ -2,11 +2,12 @@ package com.luisbaquiax.electionsgt.modules.users.application.usecase;
 
 import com.luisbaquiax.electionsgt.modules.renap.application.api.CiudadanoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ICiudadanoLookup;
-import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.BusinessRuleException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ValidationException;
+import com.luisbaquiax.electionsgt.modules.shared.Cui;
+import com.luisbaquiax.electionsgt.modules.users.application.api.events.CuentaRegistrada;
 import com.luisbaquiax.electionsgt.modules.users.application.port.out.IPasswordHasher;
 import com.luisbaquiax.electionsgt.modules.users.application.port.out.IUsuarioRepository;
 import com.luisbaquiax.electionsgt.modules.users.application.usecase.registrar.RegistrarCiudadanoCommand;
@@ -22,6 +23,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -51,6 +53,8 @@ class RegistrarCiudadanoUseCaseTest {
     private IUsuarioRepository usuarios;
     @Mock
     private IPasswordHasher passwordHasher;
+    @Mock
+    private ApplicationEventPublisher eventos;
 
     private RegistrarCiudadanoUseCase useCase;
 
@@ -60,6 +64,7 @@ class RegistrarCiudadanoUseCaseTest {
                 ciudadanos,
                 usuarios,
                 passwordHasher,
+                eventos,
                 Clock.fixed(AHORA, ZoneOffset.UTC));
     }
 
@@ -67,7 +72,7 @@ class RegistrarCiudadanoUseCaseTest {
     void guardaUnaCuentaDeCiudadanoConLaContrasenaCifrada() {
         when(ciudadanos.buscarPorCui(CUI)).thenReturn(Optional.of(ciudadano(true)));
         when(passwordHasher.hash("clave-segura")).thenReturn("hash");
-        when(usuarios.guardar(any())).thenAnswer(llamada -> llamada.getArgument(0));
+        when(usuarios.guardar(any())).thenAnswer(llamada -> conId(llamada.getArgument(0)));
 
         RegistrarCiudadanoResult resultado = useCase.ejecutar(COMMAND);
 
@@ -77,6 +82,7 @@ class RegistrarCiudadanoUseCaseTest {
                 null, CUI.valor(), CUI, "ana@example.com", "hash", Rol.CIUDADANO, true, AHORA));
         assertThat(resultado.username()).isEqualTo(CUI.valor());
         assertThat(resultado.rol()).isEqualTo(Rol.CIUDADANO);
+        verify(eventos).publishEvent(new CuentaRegistrada(7, "ana@example.com", AHORA));
     }
 
     @Test
@@ -105,7 +111,7 @@ class RegistrarCiudadanoUseCaseTest {
 
         assertThatThrownBy(() -> useCase.ejecutar(COMMAND))
                 .isInstanceOf(ConflictException.class);
-        verifyNoInteractions(ciudadanos);
+        verifyNoInteractions(ciudadanos, eventos);
     }
 
     @Test
@@ -131,6 +137,18 @@ class RegistrarCiudadanoUseCaseTest {
         assertThatThrownBy(() -> useCase.ejecutar(command))
                 .isInstanceOf(ValidationException.class);
         verifyNoInteractions(ciudadanos, usuarios);
+    }
+
+    private static Usuario conId(Usuario usuario) {
+        return new Usuario(
+                7L,
+                usuario.username(),
+                usuario.cui(),
+                usuario.correo(),
+                usuario.passwordHash(),
+                usuario.rol(),
+                usuario.activo(),
+                usuario.creadoEn());
     }
 
     private static CiudadanoResumen ciudadano(boolean habilitado) {

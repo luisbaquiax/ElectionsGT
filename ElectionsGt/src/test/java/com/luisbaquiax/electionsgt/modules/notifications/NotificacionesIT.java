@@ -2,13 +2,16 @@ package com.luisbaquiax.electionsgt.modules.notifications;
 
 import com.icegreen.greenmail.util.GreenMail;
 import com.icegreen.greenmail.util.ServerSetup;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoSolicitud;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.SolicitudRevisada;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.TipoTramite;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoSolicitud;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.TipoTramite;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.PartidoEnviado;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.SolicitudRevisada;
 import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.recuperar.RecuperarPendientesUseCase;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.CiudadanoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ICiudadanoLookup;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
+import jakarta.mail.Multipart;
+import jakarta.mail.Part;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -145,7 +148,7 @@ class NotificacionesIT {
         assertThat(recibido.getAllRecipients()[0]).hasToString(CORREO);
         assertThat(recibido.getFrom()[0]).hasToString("electionsgt@example.com");
         assertThat(recibido.getSubject()).isEqualTo("Solicitud de partido: APROBADO");
-        assertThat(recibido.getContent().toString()).contains("Nombre: Alianza Ñandú");
+        assertThat(contenido(recibido)).contains("Nombre: Alianza Ñandú", "<html");
 
         mockMvc.perform(get("/api/notificaciones?estado=ENVIADA").with(ADMIN))
                 .andExpect(status().isOk())
@@ -155,7 +158,7 @@ class NotificacionesIT {
                 .andExpect(jsonPath("$.contenido[0].estadoTramite").value("APROBADO"))
                 .andExpect(jsonPath("$.contenido[0].intentos").value(1))
                 .andExpect(jsonPath("$.contenido[0].enviadaEn").isNotEmpty())
-                .andExpect(jsonPath("$.contenido[0].mensaje").doesNotExist());
+                .andExpect(jsonPath("$.contenido[0].contenido").doesNotExist());
         mockMvc.perform(get("/api/notificaciones?estado=FALLIDA").with(ADMIN))
                 .andExpect(jsonPath("$.total").value(0));
     }
@@ -184,7 +187,7 @@ class NotificacionesIT {
                 .andExpect(status().isCreated());
         esperar("ENVIADA");
 
-        assertThat(smtp.getReceivedMessages()[0].getContent().toString())
+        assertThat(contenido(smtp.getReceivedMessages()[0]))
                 .contains("Centro: Escuela Central", "Mesa: M-1");
     }
 
@@ -251,6 +254,66 @@ class NotificacionesIT {
         assertThat(smtp.waitForIncomingEmail(300, 1)).isFalse();
     }
 
+    /** El registro no abre transacción: comprueba también el evento sin ella. */
+    @Test
+    void registrarseEnviaLaBienvenida() throws Exception {
+        Cui nuevo = new Cui("1000000000999");
+        jdbc.update("delete from users.app_user where username = ?", nuevo.valor());
+        when(ciudadanos.buscarPorCui(nuevo)).thenReturn(Optional.of(
+                new CiudadanoResumen(
+                        nuevo, "Luz", "Paz", LocalDate.of(1980, 1, 1), "01", "0101", true)));
+
+        mockMvc.perform(post("/api/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"cui":"%s","correo":"luz@example.com","contrasena":"clave-segura"}
+                                """.formatted(nuevo.valor())))
+                .andExpect(status().isCreated());
+        await().atMost(Duration.ofSeconds(15)).until(() -> contar() == 1);
+        esperar("ENVIADA");
+
+        MimeMessage recibido = smtp.getReceivedMessages()[0];
+        assertThat(recibido.getAllRecipients()[0]).hasToString("luz@example.com");
+        assertThat(recibido.getSubject()).isEqualTo("Cuenta registrada");
+        assertThat(contenido(recibido)).doesNotContain(nuevo.valor(), "clave-segura");
+    }
+
+    @Test
+    void unAvisoSoloSeRegistraSiSeConfirmaLaOperacion() throws Exception {
+        PartidoEnviado envio = envio();
+        transaccion.executeWithoutResult(estado -> {
+            eventos.publishEvent(envio);
+            estado.setRollbackOnly();
+        });
+        assertThat(smtp.waitForIncomingEmail(300, 1)).isFalse();
+        assertThat(contar()).isZero();
+
+        transaccion.executeWithoutResult(estado -> eventos.publishEvent(envio));
+        await().atMost(Duration.ofSeconds(15)).until(() -> contar() == 1);
+        esperar("ENVIADA");
+        assertThat(contenido(smtp.getReceivedMessages()[0])).contains("Recibimos su solicitud");
+    }
+
+    @Test
+    void siUnAvisoNoSePuedeGuardarLaOperacionSeConserva() {
+        jdbc.execute("alter table notifications.notification add constraint prueba "
+                + "check (procedure_type <> 'PARTIDO')");
+        try {
+            transaccion.executeWithoutResult(estado -> {
+                jdbc.update("update adminelectoral.election set name = 'Confirmada'");
+                eventos.publishEvent(envio());
+            });
+
+            assertThat(smtp.waitForIncomingEmail(500, 1)).isFalse();
+            assertThat(contar()).isZero();
+            assertThat(jdbc.queryForObject(
+                    "select name from adminelectoral.election", String.class))
+                    .isEqualTo("Confirmada");
+        } finally {
+            jdbc.execute("alter table notifications.notification drop constraint prueba");
+        }
+    }
+
     @Test
     void unaInterrumpidaQuedaFallidaAlArrancar() {
         guardarNotificacion("PENDIENTE");
@@ -271,6 +334,20 @@ class NotificacionesIT {
         error(reintentar(999_999), 404, "notificacion-no-encontrada");
         error(mockMvc.perform(get("/api/notificaciones?estado=OTRO").with(ADMIN)),
                 400, "validacion");
+    }
+
+    private static PartidoEnviado envio() {
+        return new PartidoEnviado(1, "Alianza", "ALI", new Cui(CUI), null, Instant.now());
+    }
+
+    /** Las dos versiones del correo, ya decodificadas: texto plano y HTML. */
+    private static String contenido(Part parte) throws Exception {
+        if (!(parte.getContent() instanceof Multipart partes))
+            return parte.getContent().toString();
+        StringBuilder texto = new StringBuilder();
+        for (int i = 0; i < partes.getCount(); i++)
+            texto.append(contenido(partes.getBodyPart(i)));
+        return texto.toString();
     }
 
     private ResultActions revisar(String estado, String motivo) throws Exception {
@@ -298,8 +375,8 @@ class NotificacionesIT {
         jdbc.update("""
                 insert into notifications.notification
                     (recipient_email, procedure_type, reference_id, procedure_status,
-                     subject, body, send_status)
-                values (?, 'PARTIDO', 1, 'APROBADO', 'Asunto', 'Cuerpo', ?)
+                     subject, data, send_status)
+                values (?, 'PARTIDO', 1, 'APROBADO', 'Asunto', '{"nombre": "Alianza"}', ?)
                 """, CORREO, estado);
     }
 
