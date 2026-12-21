@@ -1,5 +1,6 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Sin los datos de demostración.
-# Ejecute antes 01-acceso.http, 04-reloj.http y 05-elecciones.http. El revisor se configura con REVISOR1_* en .env.
+# Ejecute antes 01-acceso.http, 03-reloj.http y 04-elecciones.http.
+# El revisor se configura con REVISOR1_* en .env.
 
 ### 1. Login del revisor: 200
 POST {{baseUrl}}/api/auth/login
@@ -33,11 +34,11 @@ Content-Disposition: form-data; name="telefono"
 --limite
 Content-Disposition: form-data; name="logotipo"; filename="logo.png"
 
-< ../demo/minio/archivos/logo.png
+< ../../demo/minio/archivos/logo.png
 --limite
 Content-Disposition: form-data; name="documentacion"; filename="documento.pdf"
 
-< ../demo/minio/archivos/documento.pdf
+< ../../demo/minio/archivos/documento.pdf
 --limite--
 
 > {%
@@ -82,7 +83,7 @@ Content-Disposition: form-data; name="version"
 --limite
 Content-Disposition: form-data; name="logotipo"; filename="logo.png"
 
-< ../demo/minio/archivos/logo.png
+< ../../demo/minio/archivos/logo.png
 --limite--
 
 > {%
@@ -163,11 +164,11 @@ Content-Disposition: form-data; name="municipio"
 --limite
 Content-Disposition: form-data; name="fotografia"; filename="foto.png"
 
-< ../demo/minio/archivos/foto.png
+< ../../demo/minio/archivos/foto.png
 --limite
 Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 
-< ../demo/minio/archivos/documento.pdf
+< ../../demo/minio/archivos/documento.pdf
 --limite--
 
 > {%
@@ -192,11 +193,11 @@ ALCALDIA
 --limite
 Content-Disposition: form-data; name="fotografia"; filename="foto.png"
 
-< ../demo/minio/archivos/foto.png
+< ../../demo/minio/archivos/foto.png
 --limite
 Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 
-< ../demo/minio/archivos/documento.pdf
+< ../../demo/minio/archivos/documento.pdf
 --limite--
 
 > {%
@@ -233,4 +234,83 @@ Authorization: Bearer {{token}}
 > {%
     client.test("Responde 200", () =>
         client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 15. Partidos aprobados, anónimo: 200, guarda la ruta pública del logotipo
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("logotipoPublico", response.body.contenido[0].logotipo);
+%}
+
+### 16. Logotipo público del partido aprobado, sin token: 200
+GET {{baseUrl}}{{logotipoPublico}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Es una imagen PNG", () =>
+        client.assert(response.contentType.mimeType === "image/png", "Valor inesperado"));
+%}
+
+### 17. Documentación del partido, representante: 200
+GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Es un PDF", () =>
+        client.assert(response.contentType.mimeType === "application/pdf", "Valor inesperado"));
+%}
+
+### 18. Documentación del partido, revisor: 200
+GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
+Authorization: Bearer {{tokenRevisor}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 19. Fotografía de la candidatura, representante: 200
+GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/fotografia
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Es una imagen PNG", () =>
+        client.assert(response.contentType.mimeType === "image/png", "Valor inesperado"));
+%}
+
+### 20. Documento legal de la candidatura, sin token: 401
+GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/documento
+
+> {%
+    client.test("Responde 401", () =>
+        client.assert(response.status === 401, "Respondió " + response.status));
+%}
+
+### 21. Documento legal de la candidatura, representante: 200
+GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/documento
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Es un PDF", () =>
+        client.assert(response.contentType.mimeType === "application/pdf", "Valor inesperado"));
+%}
+
+### 22. Archivo inexistente por la ruta pública: 404
+GET {{baseUrl}}/api/archivos/999999
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+    client.test("Código archivo-no-encontrado", () =>
+        client.assert(response.body.codigo === "archivo-no-encontrado", "Otro código de error"));
 %}

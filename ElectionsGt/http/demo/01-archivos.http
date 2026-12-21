@@ -1,4 +1,4 @@
-# Cliente HTTP de IntelliJ, ambiente "dev". Requiere los datos de demostración. Sin token.
+# Cliente HTTP de IntelliJ, ambiente "demo". Requiere los datos de demostración. Sin token.
 
 ### 1. Logotipo de un partido aprobado: 200
 GET {{baseUrl}}/api/archivos/1

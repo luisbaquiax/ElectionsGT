@@ -1,4 +1,4 @@
-# Cliente HTTP de IntelliJ, ambiente "dev". Ejecute antes el login de 04-reloj.http.
+# Cliente HTTP de IntelliJ, ambiente "dev". Ejecute antes el login de 03-reloj.http.
 # Sin los datos de demostración, que ya traen una elección abierta.
 
 ### 1. Crear elección: 201

@@ -33,3 +33,6 @@ build/
 .vscode/
 
 .env
+
+### Cliente HTTP de IntelliJ: credenciales locales ###
+http-client.private.env.json

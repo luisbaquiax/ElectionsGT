@@ -63,14 +63,17 @@ coleccion() {
         --reporter-cli-no-banner "$@" || FALLOS="$FALLOS postman-$nombre"
 }
 
-# $1: nombre del reporte; el resto, los archivos, que comparten las variables globales.
+# $1: carpeta de http/ y nombre del reporte; $2: ambiente. Ejecuta todos sus archivos, en orden
+# y con las variables globales compartidas.
 peticiones() {
-    nombre=$1
-    shift
-    mkdir -p "$REPORTES/http-$nombre"
+    carpeta=$1
+    ambiente=$2
+    mkdir -p "$REPORTES/http-$carpeta"
+    archivos=$(cd "http/$carpeta" && ls ./*.http | sed "s|^\./|$carpeta/|")
+    # shellcheck disable=SC2086 # los nombres no tienen espacios
     compose run --rm -T ijhttp --no-progress --socket-timeout 20000 \
-        --env-file /pruebas/http-client.env.json --env pruebas \
-        --report="/reportes/http-$nombre" "$@" || FALLOS="$FALLOS http-$nombre"
+        --env-file /pruebas/http-client.env.json --env "$ambiente" \
+        --report="/reportes/http-$carpeta" $archivos || FALLOS="$FALLOS http-$carpeta"
 }
 
 con_postman() {
@@ -94,12 +97,10 @@ con_postman() {
 
 con_http() {
     levantar limpia
-    peticiones limpia 01-acceso.http 02-territorios.http 04-reloj.http 05-elecciones.http \
-        06-partidos-candidaturas.http 07-empadronamiento.http 08-notificaciones.http \
-        10-ciclo-completo.http
+    peticiones produccion pruebas
 
     levantar demo
-    peticiones demo 03-archivos.http 09-votacion.http
+    peticiones demo demo
 }
 
 rm -rf "$REPORTES"

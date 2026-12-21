@@ -1,5 +1,5 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en .env.
-# Ejecute antes 01, 04, 05 y 06, en la misma base: usa su elección, sus tokens y su partido.
+# Ejecute antes 01, 03, 04 y 05, en la misma base: usa su elección, sus tokens y su partido.
 
 ### 1. Inscribir candidatura a presidencia: 201
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
@@ -17,11 +17,11 @@ PRESIDENCIA
 --limite
 Content-Disposition: form-data; name="fotografia"; filename="foto.png"
 
-< ../demo/minio/archivos/foto.png
+< ../../demo/minio/archivos/foto.png
 --limite
 Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 
-< ../demo/minio/archivos/documento.pdf
+< ../../demo/minio/archivos/documento.pdf
 --limite--
 
 > {%

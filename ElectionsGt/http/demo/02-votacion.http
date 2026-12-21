@@ -1,6 +1,3 @@
-# Cliente HTTP de IntelliJ, ambiente "dev". Requiere los datos de demostración y, para cerrar la
-# elección, RELOJ_CONFIGURABLE=true en .env. Se recorre una vez por base.
-
 ### 1. Login de un ciudadano que aún no vota: 200
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json

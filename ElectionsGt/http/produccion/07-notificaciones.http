@@ -1,5 +1,5 @@
-# Cliente HTTP de IntelliJ, ambiente "dev". Ejecute antes el login de 04-reloj.http y algún trámite
-# que notifique: una revisión de 06-partidos-candidaturas.http o 07-empadronamiento.http.
+# Cliente HTTP de IntelliJ, ambiente "dev". Ejecute antes el login de 03-reloj.http y algún trámite
+# que notifique: una revisión de 05-partidos-candidaturas.http o 06-empadronamiento.http.
 
 ### 1. Notificaciones recientes: 200
 GET {{baseUrl}}/api/notificaciones

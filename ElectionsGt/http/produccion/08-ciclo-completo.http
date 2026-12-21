@@ -1,5 +1,5 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en .env.
-# Ejecute antes 01, 04, 05, 06 y 07, en la misma base: la elección debe estar PROGRAMADA y con un
+# Ejecute antes 01, 03, 04, 05 y 06, en la misma base: la elección debe estar PROGRAMADA y con un
 # empadronado. Se recorre una vez por base.
 
 ### 1. Login del administrador: 200

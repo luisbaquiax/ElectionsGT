@@ -48,16 +48,31 @@ Cada herramienta empieza con una base nueva. Dentro de una base, el orden es obl
 | Demostración | `ElectionsGT`, carpeta `04 Archivos` | Imágenes públicas y documentos privados |
 | Demostración | `10-votacion` | Voto, escrutinio y resultados con 50 empadronados |
 
-| Base | Archivos `.http` |
-|---|---|
-| Limpia | `01`, `02`, `04`, `05`, `06`, `07`, `08`, `10` |
-| Demostración | `03`, `09` |
+Los archivos `.http` están separados por base, en el orden de ejecución, y cada carpeta tiene su
+ambiente en `http/http-client.env.json`:
+
+| Carpeta | Base | Ambiente | Archivos |
+|---|---|---|---|
+| `http/produccion` | Sin datos de demostración (`docker-compose.yml`) | `dev` | `01` a `09` |
+| `http/demo` | Con datos de demostración | `demo` | `01` a `03` |
 
 ## Ejecución manual
 
 - **Postman:** importe las colecciones y siga el orden anterior. Para la 11, ejecute su primera
   carpeta con `MAIL_PORT=1` y la segunda después de restaurar el puerto y reiniciar.
-- **IntelliJ:** elija el ambiente `dev` de `http/http-client.env.json`.
+- **IntelliJ:** elija el ambiente de la carpeta, `dev` o `demo`, y ejecute sus archivos en orden.
 
-Hace falta `RELOJ_CONFIGURABLE=true`, y que `admin`, `revisor` y sus claves coincidan con `.env`.
-Cada recorrido se ejecuta una vez por base.
+Hace falta `RELOJ_CONFIGURABLE=true`. `demo` trae las cuentas publicadas de la demostración. Las
+claves de `dev` van en `http/http-client.private.env.json`, que Git ignora e IntelliJ combina con
+el archivo público por nombre de ambiente. Créelo a partir de
+`http/http-client.private.env.example.json`: `claveAdmin` y `claveRevisor` deben coincidir con
+`ADMIN_PASSWORD` y `REVISOR1_PASSWORD` de `.env`, y `correo` es donde recibe las notificaciones. Cada recorrido se ejecuta una vez por
+base, salvo la consulta de resultados.
+
+## Consultar resultados
+
+`produccion/09-consultar-resultados.http` y `demo/03-consultar-resultados.http` consultan el estado
+de la elección, la participación y los resultados, en JSON y en PDF. No piden login ni cambian
+datos, así que se pueden repetir cuantas veces se quiera, una vez publicados los resultados por
+`produccion/08-ciclo-completo.http` o `demo/02-votacion.http`. Cada uno consulta la elección de su
+ambiente: `EG-PRUEBA` o `EG-2027`.
