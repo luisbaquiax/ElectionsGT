@@ -216,6 +216,8 @@ en kebab-case, la ruta (`instance`) y un `traceId`.
 | [`docker-compose.demo.yml`](docker-compose.demo.yml) | Agrega los datos de demostración y los archivos en MinIO |
 | [`docker-compose.pruebas.yml`](docker-compose.pruebas.yml) | Entorno aislado con Mailpit, Newman y el cliente HTTP de IntelliJ |
 | [`.env.example`](.env.example) | Variables necesarias, sin valores secretos |
+| [`scripts/publicar-imagen.sh`](scripts/publicar-imagen.sh) | Construye y publica una versión en Docker Hub |
+| [`scripts/arrancar-desde-docker-hub.sh`](scripts/arrancar-desde-docker-hub.sh) | Levanta el sistema con una versión publicada, sin construir |
 
 Grupos de variables de entorno:
 
@@ -228,6 +230,22 @@ Grupos de variables de entorno:
 | Correo | `MAIL_*` |
 | Almacenamiento | `MINIO_*` |
 | Utilidades | `SWAGGER_HABILITADO`, `RELOJ_CONFIGURABLE` (reloj simulado para pruebas), `DEMO_DURACION_JORNADA` |
+
+### Imagen versionada
+
+La imagen se publica en Docker Hub como
+[`luisbaquiax/elections-gt`](https://hub.docker.com/r/luisbaquiax/elections-gt).
+
+| Aspecto | Decisión |
+|---|---|
+| Etiquetas | Una por versión, con versionado semántico (`1.0.0`), más `latest` |
+| Trazabilidad | Etiqueta de Git `v<versión>`; la imagen guarda versión y commit como etiquetas OCI |
+| Inmutabilidad | Una versión publicada no se reemplaza; una corrección es una versión nueva |
+| Configuración | Ningún secreto en la imagen: Compose inyecta `.env` al arrancar el contenedor |
+
+El arranque desde la imagen publicada está en la sección «Imagen en Docker Hub» del
+[README](README.md#imagen-en-docker-hub). La evidencia está en
+[`docs/dockerhub`](docs/dockerhub/evidencia-docker-hub.png).
 
 Los secretos van solo en `.env`, que Git ignora. Los comandos de arranque están en el
 [README del proyecto](README.md#arranque-con-docker-compose).

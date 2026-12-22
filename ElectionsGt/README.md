@@ -35,6 +35,55 @@ demostración no forman parte del `.jar` ni de la imagen, y usan volúmenes dist
 La aplicación queda en `http://localhost:8080` (variable `SERVER_PORT`). Con
 `SWAGGER_HABILITADO=true`, Swagger UI está en `/swagger-ui.html`.
 
+## Imagen en Docker Hub
+
+La imagen está publicada en
+[`luisbaquiax/elections-gt`](https://hub.docker.com/r/luisbaquiax/elections-gt), con una etiqueta
+por versión (`1.0.0`) y `latest`. No contiene secretos: las credenciales se inyectan al arrancar,
+desde `.env`.
+
+### Arrancar desde Docker Hub
+
+```sh
+./scripts/arrancar-desde-docker-hub.sh 1.0.0          # base sin datos ficticios
+./scripts/arrancar-desde-docker-hub.sh 1.0.0 demo     # con los datos de demostración
+```
+
+El script detiene la aplicación levantada, sin borrar sus volúmenes. Luego borra la copia local de
+la imagen, la descarga de Docker Hub y levanta todo con `--no-build`. Al final muestra la imagen,
+su digest, el commit del que proviene y el estado de salud.
+
+Equivale a lo siguiente, ejecutado desde esta carpeta:
+
+```sh
+export APP_IMAGE=luisbaquiax/elections-gt:1.0.0
+docker compose pull app
+docker compose up -d --no-build --wait
+```
+
+Sin Compose, la imagen necesita PostgreSQL y MinIO accesibles y las variables de `.env`:
+`docker run --env-file .env -p 8080:8080 luisbaquiax/elections-gt:1.0.0`.
+
+### Publicar una versión nueva
+
+Se sigue versionado semántico: cambios incompatibles en la API suben el primer número, funciones
+nuevas el segundo y correcciones el tercero. Una versión publicada no se reemplaza: si tiene un
+error, se publica la siguiente.
+
+```sh
+git tag v1.1.0 && git push origin v1.1.0
+docker login -u luisbaquiax                 # con un Access Token de Docker Hub
+./scripts/publicar-imagen.sh 1.1.0
+```
+
+El script se niega a publicar si hay cambios sin commit en el código, si la etiqueta `v<versión>`
+no apunta al commit actual o si la versión ya existe en Docker Hub. Construye la imagen con su
+versión y commit como etiquetas OCI y publica `<versión>` y `latest`.
+
+La evidencia de la publicación está en [docs/dockerhub](docs/dockerhub/evidencia-docker-hub.png).
+
+Evidencia de la construccion de la imagen [docs/dockerhub](docs/dockerhub/evidencia-construccion-imagen-docker-hub.png).
+
 ## Datos de demostración
 
 | Cuenta | Usuario | Contraseña |
