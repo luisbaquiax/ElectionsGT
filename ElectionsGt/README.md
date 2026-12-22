@@ -149,8 +149,8 @@ Ejecute los archivos en este orden. Cada uno usa los datos y tokens que dejan lo
 | 1 | `01-acceso` | Registro con RENAP y login | CUI repetido 409, datos inválidos 400, inhabilitado o inexistente 422, RENAP caído 503 o lento 504, credenciales 401, sin token 401 |
 | 2 | `02-territorios` | Departamentos y municipios | Código mal formado 400, inexistente 404 |
 | 3 | `03-reloj` | Login del administrador y reloj simulado | |
-| 4 | `04-elecciones` | Elección, calendario, centros y mesas | Programar antes de tiempo 409, segunda elección 409 |
-| 5 | `05-partidos-candidaturas` | Inscripción, observación, corrección, aprobación y descarga de archivos | Aprobar dos veces 409, sin token 401, alcaldía sin municipio 400, archivo inexistente 404 |
+| 4 | `04-elecciones` | Elección, calendario, centros y mesas | Programar antes de tiempo 409, segunda elección 409, capacidad no positiva 400 |
+| 5 | `05-partidos-candidaturas` | Inscripción, observación, corrección, aprobación y rechazo de partidos y candidaturas; descarga de archivos | Aprobar dos veces 409, sin token 401, alcaldía sin municipio 400, archivo inexistente 404, rechazar sin motivo 400, aprobar una candidatura rechazada 409, corregir un partido rechazado 409 |
 | 6 | `06-empadronamiento` | Programación, empadronamiento, padrón y ocupación | Empadronarse dos veces 409, padrón como ciudadano 403, municipio sin centros 422 |
 | 7 | `07-notificaciones` | Notificaciones enviadas | Sin token 401 |
 | 8 | `08-ciclo-completo` | Apertura, voto, cierre, escrutinio y publicación | Abrir o votar antes de tiempo 409, sin empadronar 403, votar dos veces 409 |
