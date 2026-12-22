@@ -185,7 +185,54 @@ Content-Type: application/json
         client.assert(response.status === 201, "Respondió " + response.status));
 %}
 
-### 13. Eliminar mesa: 204
+### 13. Modificar centro: 200
+PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Centro temporal modificado",
+  "direccion": "Calle real, zona 1",
+  "departamento": "01",
+  "municipio": "0102"
+}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 14. Modificar mesa: 200
+PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "capacidad": 350
+}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 15. Capacidad de mesa no positiva: 400
+PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "capacidad": 0
+}
+
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+    client.test("Código validacion", () =>
+        client.assert(response.body.codigo === "validacion", "Otro código de error"));
+%}
+
+### 16. Eliminar mesa: 204
 DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
 Authorization: Bearer {{tokenAdmin}}
 
@@ -194,7 +241,7 @@ Authorization: Bearer {{tokenAdmin}}
         client.assert(response.status === 204, "Respondió " + response.status));
 %}
 
-### 14. Eliminar centro: 204
+### 17. Eliminar centro: 204
 DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102
 Authorization: Bearer {{tokenAdmin}}
 

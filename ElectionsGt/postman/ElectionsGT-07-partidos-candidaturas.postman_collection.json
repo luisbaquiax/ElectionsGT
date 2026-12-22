@@ -1362,6 +1362,232 @@
         ],
         "url": "{{baseUrl}}/api/solicitudes/partidos"
       }
+    },
+    {
+      "name": "38 Documento legal de la candidatura, representante (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Es un PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaId}}/documento"
+      }
+    },
+    {
+      "name": "39 Logotipo del partido, representante (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Es una imagen PNG', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('image/png'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/partidos/{{partidoId}}/logotipo"
+      }
+    },
+    {
+      "name": "40 Inscribir una candidatura que se rechazará (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+              "pm.collectionVariables.set('candidaturaRechazadaId', String(pm.response.json().id));",
+              "pm.collectionVariables.set('versionRechazada', String(pm.response.json().version));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "cui",
+              "type": "text",
+              "value": "{{cuiRechazado}}"
+            },
+            {
+              "key": "cargo",
+              "type": "text",
+              "value": "PRESIDENCIA"
+            },
+            {
+              "key": "fotografia",
+              "type": "file",
+              "src": "demo/minio/archivos/foto.png"
+            },
+            {
+              "key": "documento",
+              "type": "file",
+              "src": "demo/minio/archivos/documento.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "41 Rechazar sin motivo (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+              "pm.test('Código motivo-obligatorio', () => pm.expect(pm.response.json().codigo).to.eql('motivo-obligatorio'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenRevisor}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}/revisiones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"RECHAZADO\",\n  \"motivo\": \"\",\n  \"version\": {{versionRechazada}}\n}"
+        }
+      }
+    },
+    {
+      "name": "42 Rechazar candidatura (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Queda rechazada', () => pm.expect(pm.response.json().estado).to.eql(\"RECHAZADO\"));",
+              "pm.collectionVariables.set('versionRechazada', String(pm.response.json().version));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenRevisor}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}/revisiones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"RECHAZADO\",\n  \"motivo\": \"El documento legal corresponde a otra persona.\",\n  \"version\": {{versionRechazada}}\n}"
+        }
+      }
+    },
+    {
+      "name": "43 Aprobar una candidatura rechazada (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+              "pm.test('Código revision-no-permitida', () => pm.expect(pm.response.json().codigo).to.eql('revision-no-permitida'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenRevisor}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}/revisiones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"APROBADO\",\n  \"version\": {{versionRechazada}}\n}"
+        }
+      }
+    },
+    {
+      "name": "44 Candidatura rechazada con su historial (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Inscripción y rechazo en el historial', () => pm.expect(pm.response.json().historial).to.have.lengthOf(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}"
+      }
     }
   ],
   "variable": [
@@ -1406,6 +1632,10 @@
       "value": "4346871020201"
     },
     {
+      "key": "cuiRechazado",
+      "value": "8309407711911"
+    },
+    {
       "key": "tokenAdmin",
       "value": ""
     },
@@ -1428,6 +1658,14 @@
     {
       "key": "version",
       "value": "0"
+    },
+    {
+      "key": "candidaturaRechazadaId",
+      "value": ""
+    },
+    {
+      "key": "versionRechazada",
+      "value": ""
     }
   ]
 }

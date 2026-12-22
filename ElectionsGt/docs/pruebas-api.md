@@ -40,7 +40,7 @@ Cada herramienta empieza con una base nueva. Dentro de una base, el orden es obl
 | Base | Colección de Postman | Flujo |
 |---|---|---|
 | Limpia | `ElectionsGT`, sin `04 Archivos` | Registro, login, territorios, reloj, elección, centros y mesas |
-| Limpia | `07-partidos-candidaturas` | Inscripción, observación, corrección y aprobación |
+| Limpia | `07-partidos-candidaturas` | Inscripción, observación, corrección, aprobación y rechazo |
 | Limpia | `11-fallo-correo` | Correo caído, notificación fallida, reintento y rechazo |
 | Limpia | `08-empadronamiento` | Programación, empadronamiento, padrón y ocupación |
 | Limpia | `09-notificaciones` | Consulta de notificaciones |
