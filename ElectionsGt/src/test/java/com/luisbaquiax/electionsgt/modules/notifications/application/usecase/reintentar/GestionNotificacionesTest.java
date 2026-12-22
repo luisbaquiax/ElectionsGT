@@ -4,8 +4,8 @@ import com.luisbaquiax.electionsgt.modules.notifications.application.port.out.IN
 import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.consultar.ConsultarNotificaciones;
 import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.enviar.NotificacionRegistrada;
 import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.recuperar.RecuperarPendientesUseCase;
+import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Contenido;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.EstadoEnvio;
-import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Mensaje;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Notificacion;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.TipoNotificacion;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ElectionsException;
@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,7 +42,7 @@ class GestionNotificacionesTest {
             5,
             "APROBADO",
             null,
-            new Mensaje("Asunto", "Cuerpo"),
+            new Contenido("Asunto", Map.of()),
             AHORA);
 
     @Test

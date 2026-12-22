@@ -2,7 +2,7 @@ package com.luisbaquiax.electionsgt.modules.voting.application.usecase.participa
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EleccionResumen;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronadosMunicipio;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoEleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionLookup;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IPadronLookup;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;

@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.voting.infrastructure.http.voto;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto.VotoCommand;
 

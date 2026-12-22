@@ -1,11 +1,11 @@
 package com.luisbaquiax.electionsgt.modules.voting;
 
 import com.jayway.jsonpath.JsonPath;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto.EmitirVotoUseCase;
-import com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto.VotoCommand;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto.VotoCommand.Opcion;
+import com.luisbaquiax.electionsgt.modules.voting.application.usecase.voto.VotoCommand;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

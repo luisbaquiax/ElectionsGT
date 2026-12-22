@@ -1,8 +1,8 @@
 package com.luisbaquiax.electionsgt.modules.voting.application.usecase.escrutinio;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.CandidaturaResumen;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Cargo;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronadosMunicipio;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
 import com.luisbaquiax.electionsgt.modules.voting.application.port.out.IResultadoRepository;
 import com.luisbaquiax.electionsgt.modules.voting.application.usecase.EscenarioVotacion;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.Conteo;

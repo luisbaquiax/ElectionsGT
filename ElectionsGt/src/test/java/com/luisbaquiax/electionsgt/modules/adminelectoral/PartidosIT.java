@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EstadoSolicitud;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.SolicitudRevisada;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoSolicitud;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.SolicitudRevisada;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.users.application.port.out.ITokenIssuer;
 import com.luisbaquiax.electionsgt.modules.users.domain.models.Rol;

@@ -175,39 +175,7 @@
       }
     },
     {
-      "name": "06 Crear mesa (201)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{tokenAdmin}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"codigo\": \"M-1\",\n  \"capacidad\": 2\n}"
-        }
-      }
-    },
-    {
-      "name": "07 Empadronarse en CONFIGURACION (409)",
+      "name": "06 Empadronarse en CONFIGURACION (409)",
       "event": [
         {
           "listen": "test",
@@ -232,7 +200,7 @@
       }
     },
     {
-      "name": "08 Simular el 2 de marzo de 2027 (200)",
+      "name": "07 Simular el 2 de marzo de 2027 (200)",
       "event": [
         {
           "listen": "test",
@@ -264,7 +232,72 @@
       }
     },
     {
-      "name": "09 Programar elección (200)",
+      "name": "08 Programar sin mesas (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 422', () => pm.expect(pm.response.code).to.be.oneOf([422]));",
+              "pm.test('Código eleccion-incompleta', () => pm.expect(pm.response.json().codigo).to.eql('eleccion-incompleta'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/transiciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"PROGRAMADA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "09 Crear mesa (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"M-1\",\n  \"capacidad\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "10 Programar elección (200)",
       "event": [
         {
           "listen": "test",
@@ -296,7 +329,7 @@
       }
     },
     {
-      "name": "10 Registrar al votante (201/409)",
+      "name": "11 Registrar al votante (201/409)",
       "event": [
         {
           "listen": "test",
@@ -324,7 +357,7 @@
       }
     },
     {
-      "name": "11 Login del votante (200)",
+      "name": "12 Login del votante (200)",
       "event": [
         {
           "listen": "test",
@@ -353,7 +386,7 @@
       }
     },
     {
-      "name": "12 Registrar al menor de edad (201/409)",
+      "name": "13 Registrar al menor de edad (201/409)",
       "event": [
         {
           "listen": "test",
@@ -381,7 +414,7 @@
       }
     },
     {
-      "name": "13 Login del menor de edad (200)",
+      "name": "14 Login del menor de edad (200)",
       "event": [
         {
           "listen": "test",
@@ -410,7 +443,7 @@
       }
     },
     {
-      "name": "14 Empadronarse sin token (401)",
+      "name": "15 Empadronarse sin token (401)",
       "event": [
         {
           "listen": "test",
@@ -429,7 +462,7 @@
       }
     },
     {
-      "name": "15 Empadronarse como administrador (403)",
+      "name": "16 Empadronarse como administrador (403)",
       "event": [
         {
           "listen": "test",
@@ -453,7 +486,7 @@
       }
     },
     {
-      "name": "16 Asignación antes de empadronarse (404)",
+      "name": "17 Asignación antes de empadronarse (404)",
       "event": [
         {
           "listen": "test",
@@ -478,7 +511,7 @@
       }
     },
     {
-      "name": "17 Menor de edad en la jornada (422)",
+      "name": "18 Menor de edad en la jornada (422)",
       "event": [
         {
           "listen": "test",
@@ -503,7 +536,7 @@
       }
     },
     {
-      "name": "18 Residente de un municipio sin centros (422)",
+      "name": "19 Residente de un municipio sin centros (422)",
       "event": [
         {
           "listen": "test",
@@ -528,7 +561,7 @@
       }
     },
     {
-      "name": "19 Empadronarse (201)",
+      "name": "20 Empadronarse (201)",
       "event": [
         {
           "listen": "test",
@@ -554,7 +587,7 @@
       }
     },
     {
-      "name": "20 Empadronarse dos veces (409)",
+      "name": "21 Empadronarse dos veces (409)",
       "event": [
         {
           "listen": "test",
@@ -579,7 +612,7 @@
       }
     },
     {
-      "name": "21 Consultar mi asignación (200)",
+      "name": "22 Consultar mi asignación (200)",
       "event": [
         {
           "listen": "test",
@@ -604,7 +637,7 @@
       }
     },
     {
-      "name": "22 Padrón (200)",
+      "name": "23 Padrón (200)",
       "event": [
         {
           "listen": "test",
@@ -629,7 +662,7 @@
       }
     },
     {
-      "name": "23 Padrón con rol ciudadano (403)",
+      "name": "24 Padrón con rol ciudadano (403)",
       "event": [
         {
           "listen": "test",
@@ -653,7 +686,7 @@
       }
     },
     {
-      "name": "24 Ocupación por departamento (200)",
+      "name": "25 Ocupación por departamento (200)",
       "event": [
         {
           "listen": "test",
@@ -678,7 +711,7 @@
       }
     },
     {
-      "name": "25 Ocupación por mesa (200)",
+      "name": "26 Ocupación por mesa (200)",
       "event": [
         {
           "listen": "test",
@@ -703,7 +736,7 @@
       }
     },
     {
-      "name": "26 Nivel inválido (400)",
+      "name": "27 Nivel inválido (400)",
       "event": [
         {
           "listen": "test",
@@ -728,7 +761,7 @@
       }
     },
     {
-      "name": "27 Simular el límite de empadronamiento (200)",
+      "name": "28 Simular el límite de empadronamiento (200)",
       "event": [
         {
           "listen": "test",
@@ -760,7 +793,7 @@
       }
     },
     {
-      "name": "28 Empadronarse fuera de plazo (409)",
+      "name": "29 Empadronarse fuera de plazo (409)",
       "event": [
         {
           "listen": "test",
@@ -785,7 +818,7 @@
       }
     },
     {
-      "name": "29 Volver a la hora real (200)",
+      "name": "30 Volver a la hora real (200)",
       "event": [
         {
           "listen": "test",

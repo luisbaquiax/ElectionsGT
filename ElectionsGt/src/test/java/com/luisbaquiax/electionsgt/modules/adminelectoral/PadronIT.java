@@ -5,8 +5,8 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Empadr
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronamientoResumen;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.ICandidaturaLookup;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IPadronLookup;
-import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceTimeoutException;
+import com.luisbaquiax.electionsgt.modules.shared.Cui;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

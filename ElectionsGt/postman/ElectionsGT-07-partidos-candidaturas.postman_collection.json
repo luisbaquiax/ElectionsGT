@@ -184,7 +184,62 @@
       }
     },
     {
-      "name": "07 Inscribir partido (201)",
+      "name": "07 Logotipo que no es una imagen (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+              "pm.test('Código archivo-tipo-invalido', () => pm.expect(pm.response.json().codigo).to.eql('archivo-tipo-invalido'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/elecciones/{{eleccion}}/partidos",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "nombre",
+              "type": "text",
+              "value": "Alianza de Prueba"
+            },
+            {
+              "key": "siglas",
+              "type": "text",
+              "value": "ADP"
+            },
+            {
+              "key": "telefono",
+              "type": "text",
+              "value": "55500001"
+            },
+            {
+              "key": "logotipo",
+              "type": "file",
+              "src": "demo/minio/archivos/documento.pdf"
+            },
+            {
+              "key": "documentacion",
+              "type": "file",
+              "src": "demo/minio/archivos/documento.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 Inscribir partido (201)",
       "event": [
         {
           "listen": "test",
@@ -240,7 +295,7 @@
       }
     },
     {
-      "name": "08 Segundo partido del mismo representante (409)",
+      "name": "09 Segundo partido del mismo representante (409)",
       "event": [
         {
           "listen": "test",
@@ -295,7 +350,7 @@
       }
     },
     {
-      "name": "09 Inscribir sin token (401)",
+      "name": "10 Inscribir sin token (401)",
       "event": [
         {
           "listen": "test",
@@ -334,7 +389,7 @@
       }
     },
     {
-      "name": "10 Postular sin partido aprobado (422)",
+      "name": "11 Postular sin partido aprobado (422)",
       "event": [
         {
           "listen": "test",
@@ -389,7 +444,7 @@
       }
     },
     {
-      "name": "11 Revisar con rol ciudadano (403)",
+      "name": "12 Revisar con rol ciudadano (403)",
       "event": [
         {
           "listen": "test",
@@ -422,7 +477,7 @@
       }
     },
     {
-      "name": "12 Observar sin motivo (400)",
+      "name": "13 Observar sin motivo (400)",
       "event": [
         {
           "listen": "test",
@@ -455,7 +510,7 @@
       }
     },
     {
-      "name": "13 Observar partido (200)",
+      "name": "14 Observar partido (200)",
       "event": [
         {
           "listen": "test",
@@ -488,7 +543,7 @@
       }
     },
     {
-      "name": "14 Corregir y reenviar partido (200)",
+      "name": "15 Corregir y reenviar partido (200)",
       "event": [
         {
           "listen": "test",
@@ -543,7 +598,7 @@
       }
     },
     {
-      "name": "15 Corregir un partido pendiente (409)",
+      "name": "16 Corregir un partido pendiente (409)",
       "event": [
         {
           "listen": "test",
@@ -593,7 +648,7 @@
       }
     },
     {
-      "name": "16 Descargar documentación como revisor (200)",
+      "name": "17 Descargar documentación como revisor (200)",
       "event": [
         {
           "listen": "test",
@@ -617,7 +672,7 @@
       }
     },
     {
-      "name": "17 Descargar documentación sin token (401)",
+      "name": "18 Descargar documentación sin token (401)",
       "event": [
         {
           "listen": "test",
@@ -636,7 +691,7 @@
       }
     },
     {
-      "name": "18 Aprobar partido (200)",
+      "name": "19 Aprobar partido (200)",
       "event": [
         {
           "listen": "test",
@@ -669,7 +724,7 @@
       }
     },
     {
-      "name": "19 Aprobar dos veces (409)",
+      "name": "20 Aprobar dos veces (409)",
       "event": [
         {
           "listen": "test",
@@ -702,7 +757,7 @@
       }
     },
     {
-      "name": "20 Partido con su historial (200)",
+      "name": "21 Partido con su historial (200)",
       "event": [
         {
           "listen": "test",
@@ -726,7 +781,7 @@
       }
     },
     {
-      "name": "21 Partidos aprobados, anónimo (200)",
+      "name": "22 Partidos aprobados, anónimo (200)",
       "event": [
         {
           "listen": "test",
@@ -745,7 +800,7 @@
       }
     },
     {
-      "name": "22 Alcaldía sin municipio (400)",
+      "name": "23 Alcaldía sin municipio (400)",
       "event": [
         {
           "listen": "test",
@@ -795,7 +850,7 @@
       }
     },
     {
-      "name": "23 El representante como candidato (422)",
+      "name": "24 El representante como candidato (422)",
       "event": [
         {
           "listen": "test",
@@ -845,7 +900,7 @@
       }
     },
     {
-      "name": "24 Candidato con RENAP no disponible (503)",
+      "name": "25 Candidato con RENAP no disponible (503)",
       "event": [
         {
           "listen": "test",
@@ -894,7 +949,7 @@
       }
     },
     {
-      "name": "25 Inscribir candidatura (201)",
+      "name": "26 Inscribir candidatura (201)",
       "event": [
         {
           "listen": "test",
@@ -950,7 +1005,7 @@
       }
     },
     {
-      "name": "26 Candidato repetido (409)",
+      "name": "27 Candidato repetido (409)",
       "event": [
         {
           "listen": "test",
@@ -1000,7 +1055,166 @@
       }
     },
     {
-      "name": "27 Solicitudes pendientes, revisor (200)",
+      "name": "28 Observar candidatura (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Queda observada', () => pm.expect(pm.response.json().estado).to.eql(\"OBSERVADO\"));",
+              "pm.collectionVariables.set('version', String(pm.response.json().version));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenRevisor}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaId}}/revisiones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"OBSERVADO\",\n  \"motivo\": \"La fotografía no es reciente.\",\n  \"version\": {{version}}\n}"
+        }
+      }
+    },
+    {
+      "name": "29 Corregir candidatura con una versión anterior (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));",
+              "pm.test('Código modificacion-concurrente', () => pm.expect(pm.response.json().codigo).to.eql('modificacion-concurrente'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaId}}",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "cui",
+              "type": "text",
+              "value": "{{cuiCandidato}}"
+            },
+            {
+              "key": "cargo",
+              "type": "text",
+              "value": "ALCALDIA"
+            },
+            {
+              "key": "municipio",
+              "type": "text",
+              "value": "0101"
+            },
+            {
+              "key": "version",
+              "type": "text",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "30 Corregir y reenviar candidatura (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Vuelve a pendiente', () => pm.expect(pm.response.json().estado).to.eql(\"PENDIENTE\"));",
+              "pm.collectionVariables.set('version', String(pm.response.json().version));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaId}}",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "cui",
+              "type": "text",
+              "value": "{{cuiCandidato}}"
+            },
+            {
+              "key": "cargo",
+              "type": "text",
+              "value": "ALCALDIA"
+            },
+            {
+              "key": "municipio",
+              "type": "text",
+              "value": "0101"
+            },
+            {
+              "key": "version",
+              "type": "text",
+              "value": "{{version}}"
+            },
+            {
+              "key": "fotografia",
+              "type": "file",
+              "src": "demo/minio/archivos/foto.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "31 Consultar candidatura sin token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/candidaturas/{{candidaturaId}}"
+      }
+    },
+    {
+      "name": "32 Solicitudes pendientes, revisor (200)",
       "event": [
         {
           "listen": "test",
@@ -1024,7 +1238,7 @@
       }
     },
     {
-      "name": "28 Ver fotografía antes de aprobar (200)",
+      "name": "33 Ver fotografía antes de aprobar (200)",
       "event": [
         {
           "listen": "test",
@@ -1048,7 +1262,7 @@
       }
     },
     {
-      "name": "29 Aprobar candidatura (200)",
+      "name": "34 Aprobar candidatura (200)",
       "event": [
         {
           "listen": "test",
@@ -1081,7 +1295,7 @@
       }
     },
     {
-      "name": "30 Candidaturas aprobadas, anónimo (200)",
+      "name": "35 Candidaturas aprobadas, anónimo (200)",
       "event": [
         {
           "listen": "test",
@@ -1101,7 +1315,7 @@
       }
     },
     {
-      "name": "31 Mis candidaturas (200)",
+      "name": "36 Mis candidaturas (200)",
       "event": [
         {
           "listen": "test",
@@ -1122,6 +1336,31 @@
           }
         ],
         "url": "{{baseUrl}}/api/solicitudes/candidaturas"
+      }
+    },
+    {
+      "name": "37 Mis partidos (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Solo el propio', () => pm.expect(pm.response.json().total).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/solicitudes/partidos"
       }
     }
   ],

@@ -1,0 +1,280 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en .env.
+# Ejecute antes 01, 03, 04, 05 y 06, en la misma base: la elección debe estar PROGRAMADA y con un
+# empadronado. Se recorre una vez por base.
+
+### 1. Login del administrador: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenAdmin", response.body.token);
+%}
+
+### 2. Login del empadronado: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{cuiVotante}}", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenVotante", response.body.token);
+%}
+
+### 3. Login de un ciudadano no empadronado: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{cui}}", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("token", response.body.token);
+%}
+
+### 4. Abrir antes de la jornada: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "ABIERTA"}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código transicion-fuera-de-fecha", () =>
+        client.assert(response.body.codigo === "transicion-fuera-de-fecha", "Otro código de error"));
+%}
+
+### 5. Simular el inicio de la jornada: 200
+PUT {{baseUrl}}/api/clock
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "2027-06-27T07:00:00"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 6. Votar antes de abrir: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": [
+  {"cargo": "PRESIDENCIA", "votoEnBlanco": true},
+  {"cargo": "ALCALDIA", "votoEnBlanco": true}
+]}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código eleccion-estado-no-permitido", () =>
+        client.assert(response.body.codigo === "eleccion-estado-no-permitido", "Otro código de error"));
+%}
+
+### 7. Abrir la elección: 200
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "ABIERTA"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Está abierta", () =>
+        client.assert(response.body.estado === "ABIERTA", "Valor inesperado"));
+%}
+
+### 8. Empadronarse con la elección abierta: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código eleccion-estado-no-permitido", () =>
+        client.assert(response.body.codigo === "eleccion-estado-no-permitido", "Otro código de error"));
+%}
+
+### 9. Votar sin estar empadronado: 403
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"selecciones": [
+  {"cargo": "PRESIDENCIA", "votoEnBlanco": true},
+  {"cargo": "ALCALDIA", "votoEnBlanco": true}
+]}
+
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+    client.test("Código no-empadronado", () =>
+        client.assert(response.body.codigo === "no-empadronado", "Otro código de error"));
+%}
+
+### 10. Consultar mi papeleta: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/papeleta
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("presidencia", response.body.presidencia[0].candidaturaId);
+%}
+
+### 11. Votar: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": [
+  {"cargo": "PRESIDENCIA", "candidaturaId": {{presidencia}}},
+  {"cargo": "ALCALDIA", "votoEnBlanco": true}
+]}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 12. Votar dos veces: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": [
+  {"cargo": "PRESIDENCIA", "candidaturaId": {{presidencia}}},
+  {"cargo": "ALCALDIA", "votoEnBlanco": true}
+]}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código ya-voto", () =>
+        client.assert(response.body.codigo === "ya-voto", "Otro código de error"));
+%}
+
+### 13. Participación, anónima: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Un empadronado", () =>
+        client.assert(response.body.contenido[0].empadronados === 1, "Valor inesperado"));
+    client.test("Una papeleta", () =>
+        client.assert(response.body.contenido[0].papeletas === 1, "Valor inesperado"));
+%}
+
+### 14. Simular el cierre de la jornada: 200
+PUT {{baseUrl}}/api/clock
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "2027-06-27T18:00:00"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 15. Cerrar la elección: 200
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "CERRADA"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Está cerrada", () =>
+        client.assert(response.body.estado === "CERRADA", "Valor inesperado"));
+%}
+
+### 16. Verificar los totales: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/verificacion
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Los totales coinciden", () =>
+        client.assert(response.body.coincide === true, "Valor inesperado"));
+%}
+
+### 17. Publicar los preliminares: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "PRELIMINAR"}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 18. Publicar los definitivos: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "DEFINITIVO"}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 19. La elección quedó publicada: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Está publicada", () =>
+        client.assert(response.body.estado === "PUBLICADA", "Valor inesperado"));
+%}
+
+### 20. Resultados en JSON: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=NACIONAL
+Accept: application/json
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Son definitivos", () =>
+        client.assert(response.body.estado === "DEFINITIVO", "Valor inesperado"));
+%}
+
+### 21. Resultados en PDF: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados
+Accept: application/pdf
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Es un PDF", () =>
+        client.assert(response.contentType.mimeType === "application/pdf", "Valor inesperado"));
+%}
+
+### 22. Volver a la hora real: 200
+POST {{baseUrl}}/api/clock/reset
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}

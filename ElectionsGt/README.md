@@ -2,6 +2,10 @@
 
 Backend de un proceso electoral simulado: monolito modular con Java 25, Spring Boot y PostgreSQL.
 
+La arquitectura, los diagramas y las decisiones de diseño están en el
+[manual técnico](MANUAL_TECNICO.md); la evidencia de funcionamiento, en
+[docs/evidencias](docs/evidencias/README.md).
+
 ## Arranque con Docker Compose
 
 Copie `.env.example` como `.env` y complete las credenciales de PostgreSQL, JWT, RENAP y correo.
@@ -57,39 +61,121 @@ Compose configura la conexión. Para ejecutar la aplicación fuera de Compose, d
 
 ## Peticiones
 
-Importe `postman/ElectionsGT.postman_collection.json` en Postman y ejecútela en orden.
-La carpeta `04 Archivos` requiere los datos de demostración. La `06 Elecciones, centros y mesas`
-se ejecuta sin ellos, porque ya traen una elección abierta y solo puede haber una sin publicar.
+Los flujos se recorren con archivos `.http` del **cliente HTTP de IntelliJ IDEA**, en `http/`. Cada
+petición comprueba el estado HTTP y, en los casos negativos, el código de error. También hay
+colecciones de Postman equivalentes en `postman/`.
 
-`postman/ElectionsGT-07-partidos-candidaturas.postman_collection.json` es una colección aparte que
-recorre partidos y candidaturas. Úsela sin los datos de demostración y con una base nueva:
+Las variables están en `http/http-client.env.json`, sin secretos. Las claves locales del ambiente
+`dev` van en `http/http-client.private.env.json`, que Git ignora: créelo a partir de
+`http/http-client.private.env.example.json`, con `claveAdmin` y `claveRevisor` iguales a
+`ADMIN_PASSWORD` y `REVISOR1_PASSWORD` de `.env`. En ambas bases hace falta
+`RELOJ_CONFIGURABLE=true`. Las descargas (logotipos, documentos y PDF de resultados) se guardan en
+`http/descargas/`.
 
-1. Defina `ADMIN_*` y `REVISOR1_*` en `.env` y copie usuarios y claves a las variables de la
-   colección.
-2. Si Postman no encuentra los archivos, selecciónelos de `demo/minio/archivos` o ponga esta
-   carpeta como directorio de trabajo.
-3. Ejecute las peticiones en orden.
+### Por qué hay dos carpetas
 
-`postman/ElectionsGT-08-empadronamiento.postman_collection.json` continúa en la misma base, después
-de la 07. Completa los requisitos, programa la elección y recorre el empadronamiento, el padrón y la
-ocupación. Requiere `RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
+Los flujos se prueban en dos bases distintas porque necesitan datos diferentes:
 
-`postman/ElectionsGT-09-notificaciones.postman_collection.json` muestra las notificaciones que generan
-la 07 y la 08, y permite reintentar una fallida.
+- **`produccion`** parte de una base vacía y crea por HTTP lo mínimo para recorrer cada flujo:
+  una elección, un centro, un partido y un votante. Así se ve cada paso con sus validaciones.
+- **`demo`** necesita volumen: decenas de ciudadanos, centros y votos para mostrar la votación por
+  lotes, la participación y los resultados. Crearlo por HTTP llevaría minutos y agotaría la cuota de
+  RENAP (60 consultas por minuto), así que se carga con SQL.
 
-`postman/ElectionsGT-10-votacion.postman_collection.json` vota, cierra la elección y publica los
-resultados en JSON y PDF. Al contrario que las anteriores, usa los datos de demostración. Requiere
-`RELOJ_CONFIGURABLE=true` y se ejecuta una vez por base.
+No pueden compartir base: la demostración ya trae una elección abierta, y solo puede existir una
+elección sin publicar a la vez. Cada una usa sus propios volúmenes.
+
+### Producción: `http/produccion`, ambiente `dev`
+
+**Qué carga:** solo las tablas y las cuentas `ADMIN_*` y `REVISOR*_*` de `.env`.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Ejecute los archivos en este orden. Cada uno usa los datos y tokens que dejan los anteriores.
+
+| # | Archivo | Flujo | Casos negativos |
+|---|---|---|---|
+| 1 | `01-acceso` | Registro con RENAP y login | CUI repetido 409, datos inválidos 400, inhabilitado o inexistente 422, RENAP caído 503 o lento 504, credenciales 401, sin token 401 |
+| 2 | `02-territorios` | Departamentos y municipios | Código mal formado 400, inexistente 404 |
+| 3 | `03-reloj` | Login del administrador y reloj simulado | |
+| 4 | `04-elecciones` | Elección, calendario, centros y mesas | Programar antes de tiempo 409, segunda elección 409 |
+| 5 | `05-partidos-candidaturas` | Inscripción, observación, corrección, aprobación y descarga de archivos | Aprobar dos veces 409, sin token 401, alcaldía sin municipio 400, archivo inexistente 404 |
+| 6 | `06-empadronamiento` | Programación, empadronamiento, padrón y ocupación | Empadronarse dos veces 409, padrón como ciudadano 403, municipio sin centros 422 |
+| 7 | `07-notificaciones` | Notificaciones enviadas | Sin token 401 |
+| 8 | `08-ciclo-completo` | Apertura, voto, cierre, escrutinio y publicación | Abrir o votar antes de tiempo 409, sin empadronar 403, votar dos veces 409 |
+| 9 | `09-consultar-resultados` | Participación y resultados en JSON y PDF, sin login | Nivel inválido 400 |
+
+Del 1 al 8 se ejecutan una vez por base; el 9 se puede repetir. Para empezar de nuevo,
+`docker compose down -v` borra esta base y sus archivos.
+
+### Demostración: `http/demo`, ambiente `demo`
+
+**Qué carga** `demo/sql/V1000__demo_data.sql`, con datos ficticios:
+
+| Dato | Cantidad |
+|---|---|
+| Elección `EG-2027` | Abierta durante `DEMO_DURACION_JORNADA` (12 horas) |
+| Centros y mesas | 36 centros y 49 mesas, en 36 municipios de Guatemala y Quetzaltenango |
+| Partidos | 6: 3 aprobados, 1 pendiente, 1 observado y 1 rechazado |
+| Candidaturas | 78: 3 presidenciales y 72 alcaldías aprobadas, más 3 sin aprobar |
+| Ciudadanos | 50 cuentas, todas empadronadas |
+| Votos | 30 papeletas; quedan 20 ciudadanos por votar |
+
+`minio-init` sube a MinIO el logotipo, la fotografía y el documento que usan esos registros. Las
+cuentas están en [Datos de demostración](#datos-de-demostración).
+
+```sh
+docker compose down    # si la aplicación sin demostración está levantada; conserva su base
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait
+```
+
+| # | Archivo | Flujo | Casos negativos |
+|---|---|---|---|
+| 1 | `01-archivos` | Logotipo público de un partido aprobado | Documento privado 404, inexistente 404, id inválido 400 |
+| 2 | `02-votacion` | Voto, cierre, verificación y publicación de resultados | Papeleta incompleta 400, votar dos veces 409 |
+| 3 | `03-consultar-resultados` | Participación y resultados con volumen, en JSON y PDF | Nivel inválido 400 |
+
+El 2 se ejecuta una vez por base, porque cierra la elección; el 3 se puede repetir. Para volver al
+estado inicial, `docker compose -f docker-compose.yml -f docker-compose.demo.yml down -v` borra la
+base y los archivos de la demostración, no los de producción.
+
+### Ejecución automática: `pruebas-api/ejecutar.sh`
+
+Ejecuta todo lo anterior sin IntelliJ ni Postman. Solo requiere Docker y las credenciales de RENAP
+en `.env`.
+
+```sh
+./pruebas-api/ejecutar.sh           # .http y Postman
+./pruebas-api/ejecutar.sh http      # solo los .http
+./pruebas-api/ejecutar.sh postman   # solo Postman
+```
+
+1. Construye la imagen de la aplicación. Con `APP_IMAGE=usuario/elections-gt:etiqueta`, prueba esa
+   imagen sin construirla.
+2. Levanta un entorno aislado, `elections-gt-pruebas`, con volúmenes propios, sin publicar puertos y
+   con cuentas ficticias. No toca la aplicación ni la demostración que tenga levantadas. El correo
+   lo recibe Mailpit; RENAP es el real.
+3. Sobre una base vacía ejecuta `http/produccion` en orden. Luego la borra, levanta otra con los
+   datos de demostración y ejecuta `http/demo`. Con Postman sigue el mismo esquema y, además,
+   detiene el correo para probar notificaciones fallidas y su reintento.
+4. Guarda los reportes JUnit en `target/pruebas-api` y borra el entorno al terminar, aunque falle.
+
+Termina con código 0 si todo pasa y con 1 si algo falla. No guarda las descargas: su cliente no
+admite respuestas binarias. El detalle está en [docs/pruebas-api.md](docs/pruebas-api.md).
 
 ## Correo
 
-Las revisiones y los empadronamientos envían un correo a la cuenta del ciudadano. En `.env`, defina
+Se envía un correo a la cuenta del ciudadano al registrarse, inscribir o corregir un partido o una
+candidatura, recibir una revisión y empadronarse. En `.env`, defina
 `MAIL_*` como en `.env.example`; en Gmail, `MAIL_PASSWORD` es una contraseña de aplicación y
 `MAIL_SMTP_STARTTLS=true` es obligatorio.
 
-Antes de ejecutar las colecciones, cambie `correo` (07) y `correoVotante` (08) por direcciones propias:
-las de `example.com` rebotan. En Gmail sirven alias como `cuenta+votante@gmail.com`. No suba a Git
-la colección con sus direcciones.
+Las pruebas automáticas no usan este correo. Antes de ejecutar las colecciones a mano, cambie `correo`
+(07), `correoRepresentante` (11) y `correoVotante` (08) por direcciones propias: las de `example.com`
+rebotan. En Gmail sirven alias como `cuenta+votante@gmail.com`. No suba a Git la colección con sus
+direcciones.
 
 Para mostrar un fallo controlado, arranque con `MAIL_PORT=1` y haga un trámite: se confirma y su
 notificación queda `FALLIDA`. Restaure el puerto, reinicie y reinténtela con la colección 09.

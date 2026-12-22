@@ -1,13 +1,17 @@
 package com.luisbaquiax.electionsgt.modules.notifications.application.usecase.registrar;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.CiudadanoEmpadronado;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.SolicitudRevisada;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoSolicitud;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.CandidaturaEnviada;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.CiudadanoEmpadronado;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.PartidoEnviado;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.SolicitudRevisada;
 import com.luisbaquiax.electionsgt.modules.notifications.application.port.out.INotificacionRepository;
 import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.enviar.NotificacionRegistrada;
-import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Mensaje;
+import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Contenido;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.Notificacion;
 import com.luisbaquiax.electionsgt.modules.notifications.domain.models.TipoNotificacion;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
+import com.luisbaquiax.electionsgt.modules.users.application.api.events.CuentaRegistrada;
 import com.luisbaquiax.electionsgt.modules.users.application.api.IUsuarioLookup;
 import com.luisbaquiax.electionsgt.modules.users.application.api.UsuarioResumen;
 import lombok.RequiredArgsConstructor;
@@ -20,13 +24,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.Optional;
 
-/** Guarda la notificación en la transacción del trámite y pide su envío al confirmarse. */
+/**
+ * Guarda la notificación y pide su envío al confirmarse la transacción.
+ *
+ * <p>Las obligatorias (revisiones y empadronamiento) exigen la transacción del trámite. Las
+ * informativas abren la suya después, así que no pueden revertirlo.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class RegistrarNotificacionUseCase {
 
-    static final String REGISTRADO = "REGISTRADO";
+    private static final String REGISTRADO = "REGISTRADO";
 
     private final IUsuarioLookup usuarios;
     private final INotificacionRepository notificaciones;
@@ -44,7 +53,7 @@ public class RegistrarNotificacionUseCase {
                 solicitud.solicitudId(),
                 solicitud.estado().name(),
                 solicitud.motivo(),
-                RedactorMensajes.de(solicitud));
+                RedactorContenido.de(solicitud));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -55,7 +64,40 @@ public class RegistrarNotificacionUseCase {
                 empadronado.empadronamientoId(),
                 REGISTRADO,
                 null,
-                RedactorMensajes.de(empadronado));
+                RedactorContenido.de(empadronado));
+    }
+
+    @Transactional
+    public void ejecutar(CuentaRegistrada cuenta) {
+        guardar(
+                cuenta.correo(),
+                TipoNotificacion.CUENTA,
+                cuenta.usuarioId(),
+                REGISTRADO,
+                null,
+                RedactorContenido.de(cuenta));
+    }
+
+    @Transactional
+    public void ejecutar(PartidoEnviado partido) {
+        registrar(
+                partido.representante(),
+                TipoNotificacion.PARTIDO,
+                partido.partidoId(),
+                EstadoSolicitud.PENDIENTE.name(),
+                null,
+                RedactorContenido.de(partido));
+    }
+
+    @Transactional
+    public void ejecutar(CandidaturaEnviada candidatura) {
+        registrar(
+                candidatura.representante(),
+                TipoNotificacion.CANDIDATURA,
+                candidatura.candidaturaId(),
+                EstadoSolicitud.PENDIENTE.name(),
+                null,
+                RedactorContenido.de(candidatura));
     }
 
     private void registrar(
@@ -64,20 +106,31 @@ public class RegistrarNotificacionUseCase {
             long referenciaId,
             String estadoTramite,
             String motivo,
-            Mensaje mensaje) {
+            Contenido contenido) {
 
         Optional<UsuarioResumen> cuenta = usuarios.buscarPorCui(ciudadano);
         if (cuenta.isEmpty()) {
             log.warn("Sin cuenta que notificar: {} {}", tramite, referenciaId);
             return;
         }
+        guardar(cuenta.get().correo(), tramite, referenciaId, estadoTramite, motivo, contenido);
+    }
+
+    private void guardar(
+            String destinatario,
+            TipoNotificacion tramite,
+            long referenciaId,
+            String estadoTramite,
+            String motivo,
+            Contenido contenido) {
+
         Notificacion notificacion = notificaciones.guardar(Notificacion.pendiente(
-                cuenta.get().correo(),
+                destinatario,
                 tramite,
                 referenciaId,
                 estadoTramite,
                 motivo,
-                mensaje,
+                contenido,
                 reloj.instant()));
         eventos.publishEvent(new NotificacionRegistrada(notificacion.id()));
     }

@@ -32,6 +32,9 @@ votó se confirman juntos, pero ningún dato, evento, log o reporte puede relaci
 - La papeleta lleva un UUID aleatorio, la elección, el municipio y las selecciones. No lleva
   ciudadano, mesa ni fecha.
 - La respuesta del voto solo incluye la elección y la fecha.
+- Votar no publica eventos ni envía correos, así que ningún mensaje entre módulos ni ninguna
+  notificación lleva la identidad junto con las selecciones. El correo del empadronamiento
+  solo informa el centro y la mesa.
 - Los objetos del voto redefinen `toString`, porque Spring escribe el cuerpo con nivel `DEBUG`.
 - Los triggers de la base impiden modificar o eliminar participaciones y papeletas.
 

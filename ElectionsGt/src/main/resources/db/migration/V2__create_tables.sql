@@ -282,17 +282,18 @@ CREATE TABLE notifications.notification (
     id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     recipient_email VARCHAR(254) NOT NULL,
     procedure_type  VARCHAR(30)  NOT NULL,
-    reference_id    BIGINT       NOT NULL,                    -- id del partido, candidatura o empadronamiento
-    procedure_status VARCHAR(20) NOT NULL,                    -- estado informado (APROBADO, OBSERVADO, RECHAZADO, REGISTRADO)
+    reference_id    BIGINT       NOT NULL,                    -- id de la cuenta, partido, candidatura o empadronamiento
+    procedure_status VARCHAR(20) NOT NULL,                    -- estado informado (PENDIENTE, APROBADO, OBSERVADO, RECHAZADO, REGISTRADO)
     reason          VARCHAR(500),
-    subject         VARCHAR(150) NOT NULL,                    -- el mensaje se guarda para poder reintentar el envío
-    body            TEXT         NOT NULL,
+    subject         VARCHAR(150) NOT NULL,                    -- el HTML no se guarda: se genera en cada envío
+    data            JSONB        NOT NULL,                    -- datos de la plantilla; nunca selecciones de voto
     send_status     VARCHAR(10)  NOT NULL DEFAULT 'PENDIENTE',
     attempts        INT          NOT NULL DEFAULT 0,
     last_error      VARCHAR(500),
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT now(),
     sent_at         TIMESTAMPTZ,
-    CONSTRAINT ck_notification_type CHECK (procedure_type IN ('PARTIDO', 'CANDIDATURA', 'EMPADRONAMIENTO')),
+    CONSTRAINT ck_notification_type CHECK (procedure_type IN
+        ('CUENTA', 'PARTIDO', 'CANDIDATURA', 'EMPADRONAMIENTO')),
     CONSTRAINT ck_notification_send_status CHECK (send_status IN ('PENDIENTE', 'ENVIADA', 'FALLIDA')),
     CONSTRAINT ck_notification_attempts CHECK (attempts >= 0)
 );

@@ -33,3 +33,10 @@ build/
 .vscode/
 
 .env
+
+### Cliente HTTP de IntelliJ: credenciales locales ###
+http-client.private.env.json
+
+### Archivos descargados por los .http; se conserva la carpeta ###
+http/descargas/*
+!http/descargas/.gitkeep
