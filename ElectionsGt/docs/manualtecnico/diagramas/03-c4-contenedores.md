@@ -2,29 +2,7 @@
 
 Piezas que se despliegan con Docker Compose y cómo se comunican.
 
-```mermaid
-C4Container
-    title Contenedores de ElectionsGT
-
-    Person(usuario, "Usuarios", "Público, ciudadanos, revisores y administrador mediante un cliente HTTP")
-
-    System_Boundary(compose, "Docker Compose, red elections-gt") {
-        Container(api, "API ElectionsGT", "Java 25, Spring Boot 4.2, Spring Modulith", "REST, OpenAPI, JWT, Problem Details. Puerto 8080")
-        ContainerDb(db, "PostgreSQL 17", "Flyway V1 y V2", "Un esquema por módulo: shared, users, adminelectoral, files, voting, notifications")
-        ContainerDb(minio, "MinIO", "pgsty/minio, API S3", "Bucket privado elections-gt. Puertos 9000 y 9001")
-    }
-
-    System_Ext(renap, "RENAP simulado", "REST, OAuth2, Problem Details")
-    System_Ext(smtp, "Servidor SMTP", "Cuenta de correo real")
-
-    Rel(usuario, api, "Peticiones", "HTTPS, JSON, PDF, multipart")
-    Rel(api, db, "Lee y escribe", "JDBC, HikariCP")
-    Rel(api, minio, "Sube, descarga y elimina objetos", "HTTP, SDK io.minio")
-    Rel(api, renap, "Token y consultas", "HTTPS, QUERY y GET")
-    Rel(api, smtp, "Envía correos en otro hilo", "SMTP, STARTTLS")
-
-    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
-```
+![Captura del diagrama de contenedores de ElectionsGT](diagrama-contenedores.png)
 
 ## Detalles de cada contenedor
 

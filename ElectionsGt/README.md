@@ -2,6 +2,10 @@
 
 Backend de un proceso electoral simulado: monolito modular con Java 25, Spring Boot y PostgreSQL.
 
+La arquitectura, los diagramas y las decisiones de diseño están en el
+[manual técnico](MANUAL_TECNICO.md); la evidencia de funcionamiento, en
+[docs/evidencias](docs/evidencias/README.md).
+
 ## Arranque con Docker Compose
 
 Copie `.env.example` como `.env` y complete las credenciales de PostgreSQL, JWT, RENAP y correo.
@@ -57,21 +61,109 @@ Compose configura la conexión. Para ejecutar la aplicación fuera de Compose, d
 
 ## Peticiones
 
-Las colecciones de Postman (`postman/`) y los archivos `.http` recorren todos los flujos, con casos
-negativos. Para ejecutarlos con un solo comando, en un entorno aislado que se borra al terminar:
+Los flujos se recorren con archivos `.http` del **cliente HTTP de IntelliJ IDEA**, en `http/`. Cada
+petición comprueba el estado HTTP y, en los casos negativos, el código de error. También hay
+colecciones de Postman equivalentes en `postman/`.
+
+Las variables están en `http/http-client.env.json`, sin secretos. Las claves locales del ambiente
+`dev` van en `http/http-client.private.env.json`, que Git ignora: créelo a partir de
+`http/http-client.private.env.example.json`, con `claveAdmin` y `claveRevisor` iguales a
+`ADMIN_PASSWORD` y `REVISOR1_PASSWORD` de `.env`. En ambas bases hace falta
+`RELOJ_CONFIGURABLE=true`. Las descargas (logotipos, documentos y PDF de resultados) se guardan en
+`http/descargas/`.
+
+### Por qué hay dos carpetas
+
+Los flujos se prueban en dos bases distintas porque necesitan datos diferentes:
+
+- **`produccion`** parte de una base vacía y crea por HTTP lo mínimo para recorrer cada flujo:
+  una elección, un centro, un partido y un votante. Así se ve cada paso con sus validaciones.
+- **`demo`** necesita volumen: decenas de ciudadanos, centros y votos para mostrar la votación por
+  lotes, la participación y los resultados. Crearlo por HTTP llevaría minutos y agotaría la cuota de
+  RENAP (60 consultas por minuto), así que se carga con SQL.
+
+No pueden compartir base: la demostración ya trae una elección abierta, y solo puede existir una
+elección sin publicar a la vez. Cada una usa sus propios volúmenes.
+
+### Producción: `http/produccion`, ambiente `dev`
+
+**Qué carga:** solo las tablas y las cuentas `ADMIN_*` y `REVISOR*_*` de `.env`.
 
 ```sh
-./pruebas-api/ejecutar.sh
+docker compose up -d --build --wait
 ```
 
-Solo requiere Docker y las credenciales de RENAP en `.env`. El orden es este, con una base nueva
-para cada bloque:
+Ejecute los archivos en este orden. Cada uno usa los datos y tokens que dejan los anteriores.
 
-1. **Sin datos ficticios:** `ElectionsGT` (menos `04 Archivos`), 07, 11, 08, 09 y 12.
-2. **Con datos de demostración:** `ElectionsGT` (solo `04 Archivos`) y 10.
+| # | Archivo | Flujo | Casos negativos |
+|---|---|---|---|
+| 1 | `01-acceso` | Registro con RENAP y login | CUI repetido 409, datos inválidos 400, inhabilitado o inexistente 422, RENAP caído 503 o lento 504, credenciales 401, sin token 401 |
+| 2 | `02-territorios` | Departamentos y municipios | Código mal formado 400, inexistente 404 |
+| 3 | `03-reloj` | Login del administrador y reloj simulado | |
+| 4 | `04-elecciones` | Elección, calendario, centros y mesas | Programar antes de tiempo 409, segunda elección 409 |
+| 5 | `05-partidos-candidaturas` | Inscripción, observación, corrección, aprobación y descarga de archivos | Aprobar dos veces 409, sin token 401, alcaldía sin municipio 400, archivo inexistente 404 |
+| 6 | `06-empadronamiento` | Programación, empadronamiento, padrón y ocupación | Empadronarse dos veces 409, padrón como ciudadano 403, municipio sin centros 422 |
+| 7 | `07-notificaciones` | Notificaciones enviadas | Sin token 401 |
+| 8 | `08-ciclo-completo` | Apertura, voto, cierre, escrutinio y publicación | Abrir o votar antes de tiempo 409, sin empadronar 403, votar dos veces 409 |
+| 9 | `09-consultar-resultados` | Participación y resultados en JSON y PDF, sin login | Nivel inválido 400 |
 
-El detalle de cada flujo, el orden de los `.http` y la ejecución manual en Postman o IntelliJ están
-en [docs/pruebas-api.md](docs/pruebas-api.md).
+Del 1 al 8 se ejecutan una vez por base; el 9 se puede repetir. Para empezar de nuevo,
+`docker compose down -v` borra esta base y sus archivos.
+
+### Demostración: `http/demo`, ambiente `demo`
+
+**Qué carga** `demo/sql/V1000__demo_data.sql`, con datos ficticios:
+
+| Dato | Cantidad |
+|---|---|
+| Elección `EG-2027` | Abierta durante `DEMO_DURACION_JORNADA` (12 horas) |
+| Centros y mesas | 36 centros y 49 mesas, en 36 municipios de Guatemala y Quetzaltenango |
+| Partidos | 6: 3 aprobados, 1 pendiente, 1 observado y 1 rechazado |
+| Candidaturas | 78: 3 presidenciales y 72 alcaldías aprobadas, más 3 sin aprobar |
+| Ciudadanos | 50 cuentas, todas empadronadas |
+| Votos | 30 papeletas; quedan 20 ciudadanos por votar |
+
+`minio-init` sube a MinIO el logotipo, la fotografía y el documento que usan esos registros. Las
+cuentas están en [Datos de demostración](#datos-de-demostración).
+
+```sh
+docker compose down    # si la aplicación sin demostración está levantada; conserva su base
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait
+```
+
+| # | Archivo | Flujo | Casos negativos |
+|---|---|---|---|
+| 1 | `01-archivos` | Logotipo público de un partido aprobado | Documento privado 404, inexistente 404, id inválido 400 |
+| 2 | `02-votacion` | Voto, cierre, verificación y publicación de resultados | Papeleta incompleta 400, votar dos veces 409 |
+| 3 | `03-consultar-resultados` | Participación y resultados con volumen, en JSON y PDF | Nivel inválido 400 |
+
+El 2 se ejecuta una vez por base, porque cierra la elección; el 3 se puede repetir. Para volver al
+estado inicial, `docker compose -f docker-compose.yml -f docker-compose.demo.yml down -v` borra la
+base y los archivos de la demostración, no los de producción.
+
+### Ejecución automática: `pruebas-api/ejecutar.sh`
+
+Ejecuta todo lo anterior sin IntelliJ ni Postman. Solo requiere Docker y las credenciales de RENAP
+en `.env`.
+
+```sh
+./pruebas-api/ejecutar.sh           # .http y Postman
+./pruebas-api/ejecutar.sh http      # solo los .http
+./pruebas-api/ejecutar.sh postman   # solo Postman
+```
+
+1. Construye la imagen de la aplicación. Con `APP_IMAGE=usuario/elections-gt:etiqueta`, prueba esa
+   imagen sin construirla.
+2. Levanta un entorno aislado, `elections-gt-pruebas`, con volúmenes propios, sin publicar puertos y
+   con cuentas ficticias. No toca la aplicación ni la demostración que tenga levantadas. El correo
+   lo recibe Mailpit; RENAP es el real.
+3. Sobre una base vacía ejecuta `http/produccion` en orden. Luego la borra, levanta otra con los
+   datos de demostración y ejecuta `http/demo`. Con Postman sigue el mismo esquema y, además,
+   detiene el correo para probar notificaciones fallidas y su reintento.
+4. Guarda los reportes JUnit en `target/pruebas-api` y borra el entorno al terminar, aunque falle.
+
+Termina con código 0 si todo pasa y con 1 si algo falla. No guarda las descargas: su cliente no
+admite respuestas binarias. El detalle está en [docs/pruebas-api.md](docs/pruebas-api.md).
 
 ## Correo
 

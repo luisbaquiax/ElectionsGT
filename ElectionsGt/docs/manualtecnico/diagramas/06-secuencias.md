@@ -6,6 +6,7 @@ concurrencia. Las llamadas a RENAP, MinIO y SMTP ocurren fuera de transacciones 
 ## Registro de un ciudadano con RENAP
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryTextColor": "#000000", "textColor": "#000000", "signalTextColor": "#000000", "actorTextColor": "#000000", "noteTextColor": "#000000", "labelTextColor": "#000000", "loopTextColor": "#000000"}}}%%
 sequenceDiagram
     autonumber
     actor C as Ciudadano
@@ -15,6 +16,7 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant N as notifications
 
+    rect rgb(245, 248, 255)
     C->>U: POST /api/auth/registro (CUI, correo, contraseña)
     U->>DB: ¿existe una cuenta con ese CUI?
     alt ya existe
@@ -38,11 +40,13 @@ sequenceDiagram
         U-)N: CuentaRegistrada
         N->>N: registra y envía el aviso en otro hilo
     end
+    end
 ```
 
 ## Empadronamiento con cupo concurrente
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryTextColor": "#000000", "textColor": "#000000", "signalTextColor": "#000000", "actorTextColor": "#000000", "noteTextColor": "#000000", "labelTextColor": "#000000", "loopTextColor": "#000000"}}}%%
 sequenceDiagram
     autonumber
     actor C as Ciudadano
@@ -52,6 +56,7 @@ sequenceDiagram
     participant N as notifications
     participant S as Servidor SMTP
 
+    rect rgb(245, 248, 255)
     C->>P: POST /api/elecciones/{codigo}/empadronamiento
     P->>R: existencia, habilitación y municipio
     Note over P,R: Fuera de la transacción: RENAP puede tardar
@@ -71,6 +76,7 @@ sequenceDiagram
     P-->>C: 201 centro y mesa asignados
     N-)S: envío en otro hilo después de confirmar
     N->>DB: ENVIADA o FALLIDA en otra transacción
+    end
 ```
 
 Si un paso de la transacción falla, se revierten el lugar ocupado, el registro y la notificación.
@@ -79,6 +85,7 @@ Ninguna mesa supera su capacidad: lo impiden la sentencia condicional y `ck_poll
 ## Emisión del voto
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryTextColor": "#000000", "textColor": "#000000", "signalTextColor": "#000000", "actorTextColor": "#000000", "noteTextColor": "#000000", "labelTextColor": "#000000", "loopTextColor": "#000000"}}}%%
 sequenceDiagram
     autonumber
     actor C as Ciudadano
@@ -86,6 +93,7 @@ sequenceDiagram
     participant A as adminelectoral
     participant DB as PostgreSQL
 
+    rect rgb(245, 248, 255)
     C->>V: POST /api/elecciones/{codigo}/votos (una opción por cargo)
     rect rgb(235, 242, 250)
         Note over V,DB: Una transacción
@@ -107,6 +115,7 @@ sequenceDiagram
         V->>DB: INSERT ballot_selection por cargo
     end
     V-->>C: 201 solo elección y fecha
+    end
 ```
 
 La participación guarda quién votó y en qué mesa; la papeleta guarda qué se votó y en qué
@@ -115,6 +124,7 @@ municipio. No comparten ciudadano, mesa ni fecha, y el voto no genera eventos ni
 ## Cierre y escrutinio
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryTextColor": "#000000", "textColor": "#000000", "signalTextColor": "#000000", "actorTextColor": "#000000", "noteTextColor": "#000000", "labelTextColor": "#000000", "loopTextColor": "#000000"}}}%%
 sequenceDiagram
     autonumber
     actor A as Administrador
@@ -122,6 +132,7 @@ sequenceDiagram
     participant V as voting
     participant DB as PostgreSQL
 
+    rect rgb(245, 248, 255)
     A->>E: POST /api/elecciones/{codigo}/transiciones (CERRADA)
     rect rgb(235, 242, 250)
         Note over E,DB: Una transacción
@@ -134,6 +145,7 @@ sequenceDiagram
         V->>DB: INSERT result_publication SIN_PUBLICAR e INSERT result_tally
     end
     E-->>A: 200 elección CERRADA
+    end
 ```
 
 Si el escrutinio falla, la transacción se revierte y la elección sigue `ABIERTA`. Como el cierre
