@@ -69,6 +69,14 @@ el archivo público por nombre de ambiente. Créelo a partir de
 `ADMIN_PASSWORD` y `REVISOR1_PASSWORD` de `.env`, y `correo` es donde recibe las notificaciones. Cada recorrido se ejecuta una vez por
 base, salvo la consulta de resultados.
 
+## Archivos descargados
+
+En IntelliJ, las descargas se guardan en `http/descargas/`, que Git ignora: logotipo, documentación
+y fotografía en `produccion/05`, y el PDF de resultados en `produccion/09` y en `demo/01` a `03`. El
+prefijo del nombre indica la carpeta, y cada ejecución reemplaza el archivo anterior. El script
+automático no los guarda: el cliente de línea de comandos ignora las respuestas binarias, así que
+ejecuta una copia de los `.http` sin las líneas `>>!`.
+
 ## Consultar resultados
 
 `produccion/09-consultar-resultados.http` y `demo/03-consultar-resultados.http` consultan el estado

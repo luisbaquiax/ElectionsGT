@@ -255,6 +255,8 @@ GET {{baseUrl}}{{logotipoPublico}}
         client.assert(response.contentType.mimeType === "image/png", "Valor inesperado"));
 %}
 
+>>! ../descargas/produccion-partido-logotipo.png
+
 ### 17. Documentación del partido, representante: 200
 GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
 Authorization: Bearer {{token}}
@@ -265,6 +267,8 @@ Authorization: Bearer {{token}}
     client.test("Es un PDF", () =>
         client.assert(response.contentType.mimeType === "application/pdf", "Valor inesperado"));
 %}
+
+>>! ../descargas/produccion-partido-documentacion.pdf
 
 ### 18. Documentación del partido, revisor: 200
 GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
@@ -286,6 +290,8 @@ Authorization: Bearer {{token}}
         client.assert(response.contentType.mimeType === "image/png", "Valor inesperado"));
 %}
 
+>>! ../descargas/produccion-candidatura-fotografia.png
+
 ### 20. Documento legal de la candidatura, sin token: 401
 GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/documento
 
@@ -304,6 +310,8 @@ Authorization: Bearer {{token}}
     client.test("Es un PDF", () =>
         client.assert(response.contentType.mimeType === "application/pdf", "Valor inesperado"));
 %}
+
+>>! ../descargas/produccion-candidatura-documento.pdf
 
 ### 22. Archivo inexistente por la ruta pública: 404
 GET {{baseUrl}}/api/archivos/999999

@@ -67,7 +67,8 @@ services:
     user: "${UID_PRUEBAS:-1000}:${GID_PRUEBAS:-1000}"
     working_dir: /proyecto/http
     volumes:
-      - ./http:/proyecto/http:ro
+      # Copia de http/ sin las líneas ">>!": el CLI no guarda respuestas binarias y las da por fallidas.
+      - ./target/pruebas-api/http:/proyecto/http:ro
       - ./pruebas-api/http-client.env.json:/pruebas/http-client.env.json:ro
       - ./demo/minio/archivos:/proyecto/demo/minio/archivos:ro
       - ./target/pruebas-api:/reportes

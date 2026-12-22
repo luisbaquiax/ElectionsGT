@@ -163,6 +163,8 @@ Accept: application/pdf
         client.assert(response.status === 200, "Respondió " + response.status));
 %}
 
+>>! ../descargas/demo-resultados.pdf
+
 ### 15. Volver a la hora real: 200
 POST {{baseUrl}}/api/clock/reset
 Authorization: Bearer {{tokenAdmin}}

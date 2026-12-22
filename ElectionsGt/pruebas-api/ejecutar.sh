@@ -104,7 +104,10 @@ con_http() {
 }
 
 rm -rf "$REPORTES"
-mkdir -p "$REPORTES"
+mkdir -p "$REPORTES/http"
+# IntelliJ guarda las descargas con ">>!"; el CLI no puede con respuestas binarias.
+cp -r http/produccion http/demo "$REPORTES/http/"
+sed -i '/^>>!/d' "$REPORTES"/http/*/*.http
 trap 'borrar' EXIT
 trap 'exit 130' INT TERM
 

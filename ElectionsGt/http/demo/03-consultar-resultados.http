@@ -85,3 +85,5 @@ Accept: application/pdf
     client.test("Es un PDF", () =>
         client.assert(response.contentType.mimeType === "application/pdf", "Valor inesperado"));
 %}
+
+>>! ../descargas/demo-resultados.pdf

@@ -70,7 +70,7 @@ Content-Type: application/json
 POST {{baseUrl}}/api/auth/registro
 Content-Type: application/json
 
-{"cui": "{{cuiVotante}}", "correo": "votante@example.com", "contrasena": "{{clave}}"}
+{"cui": "{{cuiVotante}}", "correo": "{{correoVotante}}", "contrasena": "{{clave}}"}
 
 > {%
     client.test("Responde 201", () =>
