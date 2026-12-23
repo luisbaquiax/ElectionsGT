@@ -4,10 +4,10 @@ import com.luisbaquiax.electionsgt.modules.files.application.api.ArchivoContenid
 import com.luisbaquiax.electionsgt.modules.files.application.api.IArchivoStorage;
 import com.luisbaquiax.electionsgt.modules.files.application.api.NuevoArchivo;
 import com.luisbaquiax.electionsgt.modules.files.application.api.UsoArchivo;
+import com.luisbaquiax.electionsgt.modules.files.domain.exceptions.StorageUnavailableException;
 import com.luisbaquiax.electionsgt.modules.files.infrastructure.config.ConfiguracionArchivos;
 import com.luisbaquiax.electionsgt.modules.files.infrastructure.config.PropiedadesArchivos;
 import com.luisbaquiax.electionsgt.modules.files.infrastructure.storage.MinioObjetoStorage;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.NotFoundException;
 import io.minio.ListObjectsArgs;
 import io.minio.MinioClient;
@@ -182,7 +182,7 @@ class ArchivosIT {
                 new ConfiguracionArchivos().clienteMinio(invalidas), invalidas);
 
         assertThatThrownBy(() -> objetos.subir("clave", "image/png", PNG))
-                .isExactlyInstanceOf(ExternalServiceException.class)
+                .isExactlyInstanceOf(StorageUnavailableException.class)
                 .extracting("code").isEqualTo("almacenamiento-no-disponible");
     }
 

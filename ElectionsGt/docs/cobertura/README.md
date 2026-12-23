@@ -7,10 +7,13 @@ generan con `./mvnw verify`.
 
 | Reporte | Pruebas | Qué mide | Instrucciones | Ramas | Líneas | Métodos | Clases |
 |---|---|---|---|---|---|---|---|
-| Unitarias | `*Test` (Surefire) | Solo los casos de uso, `**/application/usecase/**` | **98 %** (4 594 de 4 681) | **98 %** (215 de 219) | 98 % (999 de 1 015) | 96 % (220 de 229) | 96 % (72 de 75) |
-| Integración | `*IT` (Failsafe, con Testcontainers) | Toda la aplicación | **92 %** (12 261 de 13 207) | **72 %** (424 de 582) | 92 % (2 605 de 2 810) | 92 % (713 de 775) | 97 % (291 de 297) |
+| Unitarias | `*Test` (Surefire) | La parte `application` de cada slice, `**/usecases/**/application/**` | **86 %** (6 179 de 7 110) | **98 %** (172 de 175) | 87 % (1 263 de 1 449) | 82 % (269 de 326) | 86 % (171 de 197) |
+| Integración | `*IT` (Failsafe, con Testcontainers) | Toda la aplicación | **94 %** (17 048 de 18 048) | **72 %** (409 de 568) | 94 % (3 684 de 3 916) | 92 % (979 de 1 053) | 96 % (571 de 591) |
 
-Los porcentajes se redondean hacia abajo, como en el reporte de JaCoCo.
+Los porcentajes se redondean hacia abajo, como en el reporte de JaCoCo. Las cifras corresponden
+a la estructura de slices (ADR 0011). Las unitarias incluyen ahora Command, Query, Result y
+Transaccion de cada slice; por eso sus instrucciones bajaron del 98 % al 86 %, aunque las ramas
+siguen en 98 %.
 
 ## Umbrales del build
 

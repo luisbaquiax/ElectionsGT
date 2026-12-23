@@ -1,8 +1,8 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.persistence.mappers;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.mappers.CentroPersistenceMapper;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.Empadronamiento;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.EmpadronamientoDetalle;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.models.Empadronamiento;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.readmodel.EmpadronamientoDetalle;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.persistence.entities.EmpadronamientoJpaEntity;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.persistence.repositories.EmpadronamientoFila;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;

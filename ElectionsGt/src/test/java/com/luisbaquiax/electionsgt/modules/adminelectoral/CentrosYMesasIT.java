@@ -1,7 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.crear.CrearEleccionUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.DatosEleccionCommand;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.usecases.crear.application.CrearEleccionUseCase;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ITerritorioLookup;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.MunicipioResumen;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,8 +61,7 @@ class CentrosYMesasIT {
                 .thenReturn(Optional.of(new MunicipioResumen("0101", "Guatemala", "01")));
         when(territorios.buscarMunicipio("0901"))
                 .thenReturn(Optional.of(new MunicipioResumen("0901", "Quetzaltenango", "09")));
-        crearEleccion.ejecutar(new DatosEleccionCommand(
-                DatosElectorales.CODIGO, "Elección", DatosElectorales.calendario()));
+        crearEleccion.ejecutar(DatosElectorales.crearEleccion(DatosElectorales.CODIGO));
     }
 
     @Test

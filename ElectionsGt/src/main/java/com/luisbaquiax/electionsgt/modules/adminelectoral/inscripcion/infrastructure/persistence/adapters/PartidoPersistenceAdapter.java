@@ -1,13 +1,15 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.adapters;
 
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.exceptions.StaleRequestVersionException;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoSolicitud;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Paginacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Restricciones;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Paginacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Restricciones;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.FiltroPartidos;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.IPartidoRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.partido.ReglasPartido;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.FlujoRevision;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Partido;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.exceptions.PartyAcronymTakenException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.exceptions.PartyNameTakenException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.exceptions.RepresentativeAlreadyHasPartyException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Partido;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.entities.PartidoJpaEntity;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.mappers.PartidoPersistenceMapper;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.repositories.PartidoJpaRepository;
@@ -83,12 +85,13 @@ class PartidoPersistenceAdapter implements IPartidoRepository {
             return PartidoPersistenceMapper.aDominio(
                     repositorio.saveAndFlush(PartidoPersistenceMapper.aEntidad(partido)));
         } catch (OptimisticLockingFailureException ex) {
-            throw FlujoRevision.modificacionConcurrente();
+            throw new StaleRequestVersionException();
         } catch (DataIntegrityViolationException ex) {
             throw switch (Restricciones.incumplida(ex)) {
-                case "ux_party_active_name" -> ReglasPartido.nombreRepetido();
-                case "ux_party_active_acronym" -> ReglasPartido.siglasRepetidas();
-                case "ux_party_active_representative" -> ReglasPartido.representanteConPartido();
+                case "ux_party_active_name" -> new PartyNameTakenException();
+                case "ux_party_active_acronym" -> new PartyAcronymTakenException();
+                case "ux_party_active_representative" ->
+                        new RepresentativeAlreadyHasPartyException();
                 default -> ex;
             };
         }

@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.voting.application.port.out;
 
-import com.luisbaquiax.electionsgt.modules.voting.application.usecase.resultados.ResultadosPublicados;
+import com.luisbaquiax.electionsgt.modules.voting.application.readmodel.ResultadosPublicados;
 
 import java.util.Map;
 

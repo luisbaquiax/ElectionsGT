@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.port.out;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Eleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.models.Eleccion;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 
@@ -26,6 +26,9 @@ public interface IEleccionRepository {
 
     Pagina<Eleccion> listar(SolicitudPagina solicitud);
 
-    /** Lanza {@code ConflictException} si el código se repite o ya hay otra en curso. */
+    /**
+     * Lanza {@code ElectionCodeTakenException} si el código se repite
+     * o {@code ElectionInProgressException} si ya hay otra en curso.
+     */
     Eleccion guardar(Eleccion eleccion);
 }

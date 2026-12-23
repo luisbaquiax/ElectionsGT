@@ -2,8 +2,8 @@ package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infra
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.FiltroUbicacion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.IOcupacionConsulta;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.NivelOcupacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Ocupacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.models.NivelOcupacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.models.Ocupacion;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import lombok.RequiredArgsConstructor;

@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.users.infrastructure.bootstrap;
 
-import com.luisbaquiax.electionsgt.modules.users.application.usecase.precargar.PrecargarPersonalCommand;
-import com.luisbaquiax.electionsgt.modules.users.application.usecase.precargar.PrecargarPersonalUseCase;
+import com.luisbaquiax.electionsgt.modules.users.usecases.precargar.application.PrecargarPersonalCommand;
+import com.luisbaquiax.electionsgt.modules.users.usecases.precargar.application.PrecargarPersonalUseCase;
 import com.luisbaquiax.electionsgt.modules.users.domain.models.Rol;
 import com.luisbaquiax.electionsgt.modules.users.infrastructure.config.PropiedadesPersonal;
 import lombok.RequiredArgsConstructor;

@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.notifications.infrastructure.events;
 
-import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.enviar.EnviarNotificacionUseCase;
-import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.enviar.NotificacionRegistrada;
+import com.luisbaquiax.electionsgt.modules.notifications.usecases.enviar.application.EnviarNotificacionUseCase;
+import com.luisbaquiax.electionsgt.modules.notifications.usecases.enviar.application.NotificacionRegistrada;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.core.task.TaskRejectedException;

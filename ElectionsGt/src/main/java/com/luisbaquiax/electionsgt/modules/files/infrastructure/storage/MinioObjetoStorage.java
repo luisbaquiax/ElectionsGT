@@ -2,8 +2,9 @@ package com.luisbaquiax.electionsgt.modules.files.infrastructure.storage;
 
 import com.luisbaquiax.electionsgt.modules.files.application.port.out.IObjetoStorage;
 import com.luisbaquiax.electionsgt.modules.files.infrastructure.config.PropiedadesArchivos;
+import com.luisbaquiax.electionsgt.modules.files.domain.exceptions.StorageTimeoutException;
+import com.luisbaquiax.electionsgt.modules.files.domain.exceptions.StorageUnavailableException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceTimeoutException;
 import io.minio.GetObjectArgs;
 import io.minio.GetObjectResponse;
 import io.minio.MakeBucketArgs;
@@ -110,16 +111,9 @@ public class MinioObjetoStorage implements IObjetoStorage {
     private static ExternalServiceException traducir(Exception ex) {
         for (Throwable causa = ex; causa != null; causa = causa.getCause()) {
             if (causa instanceof InterruptedIOException)
-                return new ExternalServiceTimeoutException(
-                        "almacenamiento-tiempo-agotado",
-                        "El almacenamiento no respondió a tiempo. Intente de nuevo más tarde.",
-                        ex);
+                return new StorageTimeoutException(ex);
         }
-        return new ExternalServiceException(
-                "almacenamiento-no-disponible",
-                "El almacenamiento no está disponible. Intente de nuevo más tarde.",
-                null,
-                ex);
+        return new StorageUnavailableException(ex);
     }
 
     @FunctionalInterface

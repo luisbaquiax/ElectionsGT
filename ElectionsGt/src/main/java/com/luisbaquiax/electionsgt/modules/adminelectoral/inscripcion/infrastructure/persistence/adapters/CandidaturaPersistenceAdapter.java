@@ -1,14 +1,15 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.adapters;
 
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.exceptions.StaleRequestVersionException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.exceptions.CandidateAlreadyRegisteredException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.exceptions.PositionAlreadyTakenException;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoSolicitud;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Paginacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Restricciones;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Paginacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Restricciones;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.FiltroCandidaturas;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.ICandidaturaRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.usecase.candidatura.ReglasCandidatura;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Candidatura;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.FlujoRevision;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Candidatura;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.entities.CandidaturaJpaEntity;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.entities.PartidoJpaEntity;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.mappers.CandidaturaPersistenceMapper;
@@ -98,12 +99,12 @@ class CandidaturaPersistenceAdapter implements ICandidaturaRepository {
             return CandidaturaPersistenceMapper.aDominio(repositorio.saveAndFlush(
                     CandidaturaPersistenceMapper.aEntidad(candidatura)));
         } catch (OptimisticLockingFailureException ex) {
-            throw FlujoRevision.modificacionConcurrente();
+            throw new StaleRequestVersionException();
         } catch (DataIntegrityViolationException ex) {
             throw switch (Restricciones.incumplida(ex)) {
-                case "ux_candidacy_active_citizen" -> ReglasCandidatura.candidatoRepetido();
+                case "ux_candidacy_active_citizen" -> new CandidateAlreadyRegisteredException();
                 case "ux_candidacy_active_president", "ux_candidacy_active_mayor" ->
-                        ReglasCandidatura.cargoOcupado();
+                        new PositionAlreadyTakenException();
                 default -> ex;
             };
         }

@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.voting.domain.models;
 
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
+import com.luisbaquiax.electionsgt.modules.voting.domain.exceptions.PublicationNotAllowedException;
 
 import java.time.Instant;
 
@@ -19,10 +19,7 @@ public record Publicacion(
     /** Solo avanza un paso: primero PRELIMINAR y después DEFINITIVO. */
     public Publicacion publicar(EstadoPublicacion destino, Instant ahora) {
         if (destino.ordinal() != estado.ordinal() + 1)
-            throw new ConflictException(
-                    "publicacion-no-permitida",
-                    "No se puede publicar " + destino + " con los resultados en "
-                            + estado + ".");
+            throw new PublicationNotAllowedException(destino, estado);
         return destino == EstadoPublicacion.PRELIMINAR
                 ? new Publicacion(eleccionId, destino, escrutadaEn, ahora, null)
                 : new Publicacion(eleccionId, destino, escrutadaEn, preliminarEn, ahora);

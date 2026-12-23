@@ -1,12 +1,13 @@
 package com.luisbaquiax.electionsgt.modules.renap.infrastructure.http;
 
+import com.luisbaquiax.electionsgt.modules.renap.domain.exceptions.DepartmentNotFoundException;
+import com.luisbaquiax.electionsgt.modules.renap.domain.exceptions.InvalidTerritoryCodeException;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.DepartamentoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ITerritorioLookup;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.MunicipioResumen;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.NotFoundException;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ValidationException;
 
 import java.time.Duration;
 import java.util.List;
@@ -53,7 +54,7 @@ public class RenapTerritorioAdapter implements ITerritorioLookup {
                 .toList();
         // Todo departamento tiene municipios: si no hay ninguno, el código no existe.
         if (encontrados.isEmpty())
-            throw new NotFoundException("departamento-no-encontrado", "El departamento no existe.");
+            throw new DepartmentNotFoundException();
         return encontrados;
     }
 
@@ -106,6 +107,6 @@ public class RenapTerritorioAdapter implements ITerritorioLookup {
 
     private static void validar(String codigo, int digitos, String mensaje) {
         if (codigo == null || !codigo.matches("\\d{" + digitos + "}"))
-            throw new ValidationException("codigo-territorial-invalido", mensaje);
+            throw new InvalidTerritoryCodeException(mensaje);
     }
 }

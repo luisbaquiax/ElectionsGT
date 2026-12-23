@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.mappers;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Mesa;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.models.Mesa;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.entities.MesaJpaEntity;
 
 public final class MesaPersistenceMapper {

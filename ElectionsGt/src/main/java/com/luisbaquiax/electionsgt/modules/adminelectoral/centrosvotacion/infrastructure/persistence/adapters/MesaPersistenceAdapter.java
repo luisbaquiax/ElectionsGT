@@ -1,12 +1,12 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.adapters;
 
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.exceptions.TableCodeTakenException;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.IMesaRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Mesa;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.models.Mesa;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.mappers.MesaPersistenceMapper;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.repositories.MesaJpaRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Paginacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Restricciones;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Paginacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Restricciones;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import lombok.RequiredArgsConstructor;
@@ -52,9 +52,7 @@ class MesaPersistenceAdapter implements IMesaRepository {
                     repositorio.saveAndFlush(MesaPersistenceMapper.aEntidad(mesa)));
         } catch (DataIntegrityViolationException ex) {
             if (Restricciones.incumplida(ex).equals("uq_polling_table_code"))
-                throw new ConflictException(
-                        "mesa-codigo-repetido",
-                        "Ya existe una mesa con ese código en el centro.");
+                throw new TableCodeTakenException();
             throw ex;
         }
     }

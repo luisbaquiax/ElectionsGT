@@ -2,7 +2,7 @@ package com.luisbaquiax.electionsgt.modules.notifications.infrastructure.events;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.CandidaturaEnviada;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.PartidoEnviado;
-import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.registrar.RegistrarNotificacionUseCase;
+import com.luisbaquiax.electionsgt.modules.notifications.usecases.registrar.application.RegistrarNotificacionUseCase;
 import com.luisbaquiax.electionsgt.modules.users.application.api.events.CuentaRegistrada;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;

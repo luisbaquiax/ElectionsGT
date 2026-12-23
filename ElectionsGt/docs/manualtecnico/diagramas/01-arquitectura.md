@@ -73,25 +73,29 @@ invertir la dependencia, `adminelectoral` publica `EleccionCerrada` y `voting` l
 
 ## Capas dentro de un módulo
 
-Cada módulo sigue arquitectura hexagonal con organización por caso de uso (VSA) y endpoints
-REPR: una carpeta por operación con su `Endpoint`, `Request` y `Response`. El ejemplo es el
-registro de ciudadanos en `users`.
+Cada módulo sigue arquitectura hexagonal con Vertical Slice Architecture (ADR 0011). Hay una
+carpeta por operación en `usecases`, con su lógica en `application` y su endpoint REPR en `http`.
+El ejemplo es el registro de ciudadanos en `users`.
 
 ```mermaid
 flowchart LR
-    subgraph entrada["Adaptadores de entrada (infrastructure)"]
-        endpoint["http/registrar<br/>RegistrarCiudadanoEndpoint<br/>Request / Response"]
-        listener["events<br/>listeners de otros módulos"]
+    subgraph slice["usecases/registrar (slice)"]
+        endpoint["http<br/>RegistrarCiudadanoEndpoint<br/>Request / Response / HttpMapper"]
+        usecase["application<br/>RegistrarCiudadanoUseCase<br/>Command / Validator / Result"]
+        transaccion["application<br/>RegistrarCiudadanoTransaccion<br/>@Transactional"]
     end
 
+    listener["infrastructure/events<br/>listeners de otros módulos"]
+
     subgraph aplicacion["application"]
-        usecase["usecase/registrar<br/>RegistrarCiudadanoUseCase<br/>Command / Result"]
         api["api<br/>IUsuarioLookup, eventos<br/>(contrato público)"]
+        usuarioapi["UsuarioApi"]
         puertos["port/out<br/>IUsuarioRepository<br/>IPasswordHasher, ITokenIssuer"]
     end
 
     subgraph dominio["domain"]
         modelo["models<br/>Usuario, Rol"]
+        errores["exceptions<br/>AccountAlreadyRegisteredException, …"]
     end
 
     subgraph salida["Adaptadores de salida (infrastructure)"]
@@ -103,16 +107,20 @@ flowchart LR
 
     endpoint --> usecase
     listener --> usecase
-    usecase --> modelo
-    usecase --> puertos
+    usecase --> transaccion
     usecase --> otro
+    transaccion --> modelo
+    transaccion --> puertos
+    usecase --> errores
     persistencia -. "implementa" .-> puertos
     seguridad -. "implementa" .-> puertos
-    api -. "la implementa un caso de uso" .-> usecase
+    usuarioapi -. "implementa" .-> api
 ```
 
 - El dominio no depende de Spring, HTTP ni JPA.
 - Los casos de uso solo conocen puertos y APIs públicas; no saben de SQL, MinIO ni SMTP.
+- `RegistrarCiudadanoUseCase` consulta RENAP sin transacción; la escritura va en
+  `RegistrarCiudadanoTransaccion` (ADR 0004 y 0011).
 - `adminelectoral` repite estas capas en cada subdominio (`eleccion`, `centrosvotacion`,
   `padron`, `inscripcion`) y comparte su API pública y la carpeta `comun`.
 - `voting` usa SQL directo con `JdbcClient` en lugar de JPA (ADR 0010).

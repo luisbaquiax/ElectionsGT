@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.mappers;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.TipoTramite;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Revision;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Revision;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.entities.RevisionJpaEntity;
 
 public final class RevisionPersistenceMapper {

@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Candidatura;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Candidatura;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
@@ -26,6 +26,6 @@ public interface ICandidaturaRepository {
 
     List<Candidatura> listarAprobadas(long eleccionId);
 
-    /** Lanza {@code ConflictException} si se repite un dato único o cambió la versión. */
+    /** Lanza la excepción del dato único repetido o {@code StaleRequestVersionException}. */
     Candidatura guardar(Candidatura candidatura);
 }

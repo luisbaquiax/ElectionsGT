@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Mesa;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.models.Mesa;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 
@@ -18,7 +18,7 @@ public interface IMesaRepository {
     /** Devuelve {@code false} si la mesa ya está llena. Nunca excede su capacidad. */
     boolean ocuparLugar(long id);
 
-    /** Lanza {@code ConflictException} si el código se repite en el centro. */
+    /** Lanza {@code TableCodeTakenException} si el código se repite en el centro. */
     Mesa guardar(Mesa mesa);
 
     void eliminar(long id);

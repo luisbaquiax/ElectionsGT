@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Partido;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Partido;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
@@ -23,6 +23,6 @@ public interface IPartidoRepository {
 
     Pagina<Partido> listar(FiltroPartidos filtro, SolicitudPagina solicitud);
 
-    /** Lanza {@code ConflictException} si se repite un dato único o cambió la versión. */
+    /** Lanza la excepción del dato único repetido o {@code StaleRequestVersionException}. */
     Partido guardar(Partido partido);
 }

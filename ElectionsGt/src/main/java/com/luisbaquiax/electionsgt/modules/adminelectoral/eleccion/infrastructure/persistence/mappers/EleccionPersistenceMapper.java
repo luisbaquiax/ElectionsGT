@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.infrastructure.persistence.mappers;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Calendario;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Eleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.models.Calendario;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.models.Eleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.infrastructure.persistence.entities.EleccionJpaEntity;
 
 public final class EleccionPersistenceMapper {

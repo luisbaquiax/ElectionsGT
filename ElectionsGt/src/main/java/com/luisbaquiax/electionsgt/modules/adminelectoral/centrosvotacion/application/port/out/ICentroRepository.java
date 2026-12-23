@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Centro;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.CentroConOcupacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.models.Centro;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.readmodel.CentroConOcupacion;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 
@@ -23,7 +23,7 @@ public interface ICentroRepository {
 
     List<String> codigosSinMesas(long eleccionId);
 
-    /** Lanza {@code ConflictException} si el código se repite en la elección. */
+    /** Lanza {@code CenterCodeTakenException} si el código se repite en la elección. */
     Centro guardar(Centro centro);
 
     /** Elimina también sus mesas. */

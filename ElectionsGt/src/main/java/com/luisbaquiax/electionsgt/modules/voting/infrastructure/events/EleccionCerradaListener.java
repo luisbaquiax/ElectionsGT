@@ -1,7 +1,8 @@
 package com.luisbaquiax.electionsgt.modules.voting.infrastructure.events;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.EleccionCerrada;
-import com.luisbaquiax.electionsgt.modules.voting.application.usecase.escrutinio.EscrutarEleccionUseCase;
+import com.luisbaquiax.electionsgt.modules.voting.usecases.escrutar.application.EscrutarEleccionCommand;
+import com.luisbaquiax.electionsgt.modules.voting.usecases.escrutar.application.EscrutarEleccionUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,8 @@ class EleccionCerradaListener {
 
     @EventListener
     void alCerrar(EleccionCerrada evento) {
-        escrutarEleccion.ejecutar(evento.eleccionId(), evento.cerradaEn());
+        escrutarEleccion.ejecutar(new EscrutarEleccionCommand(
+                evento.eleccionId(),
+                evento.cerradaEn()));
     }
 }

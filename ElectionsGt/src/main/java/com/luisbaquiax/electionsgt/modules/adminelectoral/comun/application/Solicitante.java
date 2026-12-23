@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.comun.application;
 
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ForbiddenException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.domain.exceptions.ForeignRequestException;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
 
 /**
@@ -19,8 +19,6 @@ public record Solicitante(long usuarioId, Cui cui, boolean personal) {
 
     public void exigirPropia(Cui representante) {
         if (!representante.equals(cui))
-            throw new ForbiddenException(
-                    "solicitud-ajena",
-                    "La solicitud pertenece a otro representante.");
+            throw new ForeignRequestException();
     }
 }

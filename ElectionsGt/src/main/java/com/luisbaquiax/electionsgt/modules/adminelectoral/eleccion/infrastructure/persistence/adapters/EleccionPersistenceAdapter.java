@@ -1,13 +1,14 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.infrastructure.persistence.adapters;
 
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.exceptions.ElectionCodeTakenException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.exceptions.ElectionInProgressException;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Paginacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Restricciones;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Paginacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Restricciones;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.port.out.IEleccionRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Eleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.models.Eleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.infrastructure.persistence.mappers.EleccionPersistenceMapper;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.infrastructure.persistence.repositories.EleccionJpaRepository;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import lombok.RequiredArgsConstructor;
@@ -74,12 +75,8 @@ class EleccionPersistenceAdapter implements IEleccionRepository {
                     repositorio.saveAndFlush(EleccionPersistenceMapper.aEntidad(eleccion)));
         } catch (DataIntegrityViolationException ex) {
             throw switch (Restricciones.incumplida(ex)) {
-                case "uq_election_code" -> new ConflictException(
-                        "eleccion-codigo-repetido",
-                        "Ya existe una elección con ese código.");
-                case "ux_election_single_open" -> new ConflictException(
-                        "eleccion-en-curso",
-                        "Ya existe una elección que no se ha publicado.");
+                case "uq_election_code" -> new ElectionCodeTakenException();
+                case "ux_election_single_open" -> new ElectionInProgressException();
                 default -> ex;
             };
         }

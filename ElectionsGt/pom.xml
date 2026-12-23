@@ -350,6 +350,7 @@
                         <configuration>
                             <includes>
                                 <include>**/application/usecase/**</include>
+                                <include>**/usecases/**/application/**</include>
                             </includes>
                         </configuration>
                     </execution>
@@ -362,6 +363,7 @@
                         <configuration>
                             <includes>
                                 <include>**/application/usecase/**</include>
+                                <include>**/usecases/**/application/**</include>
                             </includes>
                             <dataFile>${project.build.directory}/jacoco.exec</dataFile>
                             <rules>

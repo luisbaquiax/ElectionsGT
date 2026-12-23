@@ -1,13 +1,13 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.persistence.adapters;
 
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.exceptions.AlreadyRegisteredToVoteException;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronadosMunicipio;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.FiltroUbicacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Paginacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Restricciones;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Paginacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Restricciones;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.port.out.IPadronRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.usecase.empadronar.EmpadronarUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.Empadronamiento;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.EmpadronamientoDetalle;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.models.Empadronamiento;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.readmodel.EmpadronamientoDetalle;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.persistence.mappers.EmpadronamientoPersistenceMapper;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.infrastructure.persistence.repositories.EmpadronamientoJpaRepository;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
@@ -67,7 +67,7 @@ class PadronPersistenceAdapter implements IPadronRepository {
                     EmpadronamientoPersistenceMapper.aEntidad(empadronamiento)));
         } catch (DataIntegrityViolationException ex) {
             if (Restricciones.incumplida(ex).equals("uq_voter_registration"))
-                throw EmpadronarUseCase.yaEmpadronado();
+                throw new AlreadyRegisteredToVoteException();
             throw ex;
         }
     }

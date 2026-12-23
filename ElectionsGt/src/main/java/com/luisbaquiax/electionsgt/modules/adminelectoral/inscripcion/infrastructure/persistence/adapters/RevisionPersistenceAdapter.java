@@ -2,7 +2,7 @@ package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastru
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.TipoTramite;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.IRevisionRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Revision;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Revision;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.entities.RevisionJpaEntity;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.mappers.RevisionPersistenceMapper;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.repositories.RevisionJpaRepository;

@@ -2,7 +2,7 @@ package com.luisbaquiax.electionsgt.modules.voting.infrastructure.pdf;
 
 import com.luisbaquiax.electionsgt.modules.shared.HoraGuatemala;
 import com.luisbaquiax.electionsgt.modules.voting.application.port.out.IResultadosPdf;
-import com.luisbaquiax.electionsgt.modules.voting.application.usecase.resultados.ResultadosPublicados;
+import com.luisbaquiax.electionsgt.modules.voting.application.readmodel.ResultadosPublicados;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.ResultadoAmbito.VotosCandidatura;
 import com.luisbaquiax.electionsgt.modules.voting.domain.models.ResultadoAmbito;
 import org.openpdf.text.Document;

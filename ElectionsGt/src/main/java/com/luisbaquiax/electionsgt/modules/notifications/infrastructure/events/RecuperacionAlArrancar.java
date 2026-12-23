@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.notifications.infrastructure.events;
 
-import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.recuperar.RecuperarPendientesUseCase;
+import com.luisbaquiax.electionsgt.modules.notifications.usecases.recuperar.application.RecuperarPendientesUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.stereotype.Component;

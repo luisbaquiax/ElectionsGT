@@ -4,10 +4,10 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Elecci
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.EstadoEleccion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionControl;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionLookup;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.application.NoEncontrado;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.exceptions.ElectionNotFoundException;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.port.out.IEleccionRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Calendario;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Eleccion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.models.Calendario;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.models.Eleccion;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -38,13 +38,14 @@ class EleccionApi implements IEleccionLookup, IEleccionControl {
     public EleccionResumen bloquearCompartida(String codigo) {
         return elecciones.bloquearCompartida(codigo)
                 .map(EleccionApi::resumir)
-                .orElseThrow(NoEncontrado::eleccion);
+                .orElseThrow(ElectionNotFoundException::new);
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void marcarPublicada(long id) {
-        Eleccion eleccion = elecciones.bloquearPorId(id).orElseThrow(NoEncontrado::eleccion);
+        Eleccion eleccion = elecciones.bloquearPorId(id)
+                .orElseThrow(ElectionNotFoundException::new);
         elecciones.guardar(eleccion.cambiarA(EstadoEleccion.PUBLICADA, reloj.instant()));
     }
 

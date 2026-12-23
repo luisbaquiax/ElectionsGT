@@ -1,5 +1,8 @@
 package com.luisbaquiax.electionsgt.modules.renap.infrastructure.http;
 
+import com.luisbaquiax.electionsgt.modules.renap.domain.exceptions.RenapInvalidResponseException;
+import com.luisbaquiax.electionsgt.modules.renap.domain.exceptions.RenapTimeoutException;
+import com.luisbaquiax.electionsgt.modules.renap.domain.exceptions.RenapUnavailableException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceTimeoutException;
 import lombok.RequiredArgsConstructor;
@@ -84,25 +87,14 @@ public class RenapCliente {
     }
 
     private static ExternalServiceException noDisponible(Duration espera, Throwable causa) {
-        return new ExternalServiceException(
-                "renap-no-disponible",
-                "El registro de ciudadanos no está disponible. Intente de nuevo más tarde.",
-                espera,
-                causa);
+        return new RenapUnavailableException(espera, causa);
     }
 
     static ExternalServiceException respuestaInvalida() {
-        return new ExternalServiceException(
-                "renap-respuesta-invalida",
-                "El registro de ciudadanos devolvió una respuesta inesperada.",
-                null,
-                null);
+        return new RenapInvalidResponseException();
     }
 
     private static ExternalServiceTimeoutException tiempoAgotado(Throwable causa) {
-        return new ExternalServiceTimeoutException(
-                "renap-tiempo-agotado",
-                "El registro de ciudadanos no respondió a tiempo. Intente de nuevo más tarde.",
-                causa);
+        return new RenapTimeoutException(causa);
     }
 }

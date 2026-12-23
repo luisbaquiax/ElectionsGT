@@ -1,6 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.Calendario;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.domain.models.Calendario;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.usecases.crear.application.CrearEleccionCommand;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Instant;
@@ -16,6 +17,18 @@ public final class DatosElectorales {
     public static final Instant CIERRE = Instant.parse("2027-06-28T00:00:00Z");
 
     private DatosElectorales() {
+    }
+
+    /** Comando para crear una elección con el calendario de prueba. */
+    public static CrearEleccionCommand crearEleccion(String codigo) {
+        return new CrearEleccionCommand(
+                codigo,
+                "Elección",
+                LIMITE_PARTIDOS,
+                LIMITE_CANDIDATURAS,
+                LIMITE_EMPADRONAMIENTO,
+                INICIO,
+                CIERRE);
     }
 
     public static Calendario calendario() {

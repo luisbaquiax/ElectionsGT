@@ -1,7 +1,7 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.TipoTramite;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Revision;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Revision;
 
 import java.util.Collection;
 import java.util.List;

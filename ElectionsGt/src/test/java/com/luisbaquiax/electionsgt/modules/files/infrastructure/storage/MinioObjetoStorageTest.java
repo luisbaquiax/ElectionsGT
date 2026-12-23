@@ -1,8 +1,8 @@
 package com.luisbaquiax.electionsgt.modules.files.infrastructure.storage;
 
+import com.luisbaquiax.electionsgt.modules.files.domain.exceptions.StorageUnavailableException;
 import com.luisbaquiax.electionsgt.modules.files.infrastructure.config.ConfiguracionArchivos;
 import com.luisbaquiax.electionsgt.modules.files.infrastructure.config.PropiedadesArchivos;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceException;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ExternalServiceTimeoutException;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +27,7 @@ class MinioObjetoStorageTest {
         MinioObjetoStorage objetos = crear(puertoCerrado);
 
         assertThatThrownBy(() -> objetos.subir("clave", "image/png", CONTENIDO))
-                .isExactlyInstanceOf(ExternalServiceException.class)
+                .isExactlyInstanceOf(StorageUnavailableException.class)
                 .extracting("code").isEqualTo("almacenamiento-no-disponible");
     }
 

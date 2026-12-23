@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.files.domain.models;
 
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.BusinessRuleException;
+import com.luisbaquiax.electionsgt.modules.files.domain.exceptions.FileNotPublishableException;
 
 import java.time.Instant;
 
@@ -23,9 +23,7 @@ public record Archivo(
     /** Solo las imágenes pueden ser públicas. */
     public Archivo publicar() {
         if (!tipoContenido.startsWith("image/"))
-            throw new BusinessRuleException(
-                    "archivo-no-publicable",
-                    "Los documentos no se pueden publicar.");
+            throw new FileNotPublishableException();
         return new Archivo(
                 id,
                 bucket,

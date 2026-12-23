@@ -1,6 +1,6 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.mappers;
 
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Partido;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Partido;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.infrastructure.persistence.entities.PartidoJpaEntity;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
 

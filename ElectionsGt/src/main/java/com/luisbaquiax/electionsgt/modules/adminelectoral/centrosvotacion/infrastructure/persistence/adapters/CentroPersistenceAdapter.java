@@ -1,13 +1,13 @@
 package com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.adapters;
 
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.exceptions.CenterCodeTakenException;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.ICentroRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.Centro;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.CentroConOcupacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.domain.models.Centro;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.readmodel.CentroConOcupacion;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.mappers.CentroPersistenceMapper;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.infrastructure.persistence.repositories.CentroJpaRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Paginacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.Restricciones;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Paginacion;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.comun.infrastructure.persistence.Restricciones;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import lombok.RequiredArgsConstructor;
@@ -69,9 +69,7 @@ class CentroPersistenceAdapter implements ICentroRepository {
                     repositorio.saveAndFlush(CentroPersistenceMapper.aEntidad(centro)));
         } catch (DataIntegrityViolationException ex) {
             if (Restricciones.incumplida(ex).equals("uq_polling_center_code"))
-                throw new ConflictException(
-                        "centro-codigo-repetido",
-                        "Ya existe un centro con ese código en la elección.");
+                throw new CenterCodeTakenException();
             throw ex;
         }
     }

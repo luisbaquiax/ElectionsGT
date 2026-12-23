@@ -4,12 +4,13 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.EleccionCerrada;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionControl;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.IEleccionLookup;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.crear.CrearCentroUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.DatosCentroCommand;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.usecase.centro.eliminar.EliminarCentroUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.cambiarestado.CambiarEstadoUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.crear.CrearEleccionUseCase;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.application.usecase.DatosEleccionCommand;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.usecases.centro.crear.application.CrearCentroCommand;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.usecases.centro.crear.application.CrearCentroUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.usecases.centro.eliminar.application.EliminarCentroCommand;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.usecases.centro.eliminar.application.EliminarCentroUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.usecases.cambiarestado.application.CambiarEstadoCommand;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.usecases.cambiarestado.application.CambiarEstadoUseCase;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.eleccion.usecases.crear.application.CrearEleccionUseCase;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ITerritorioLookup;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.MunicipioResumen;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ConflictException;
@@ -93,7 +94,7 @@ class ConcurrenciaEleccionIT {
     void dosBajasSimultaneasConservanUnCentro() throws Exception {
         crear(DatosElectorales.CODIGO);
         for (String centro : List.of("C-1", "C-2"))
-            crearCentro.ejecutar(new DatosCentroCommand(
+            crearCentro.ejecutar(new CrearCentroCommand(
                     DatosElectorales.CODIGO, centro, "Centro", "Parque", "01", "0101"));
         DatosElectorales.candidatura(jdbc, "0101", "PENDIENTE");
 
@@ -119,7 +120,7 @@ class ConcurrenciaEleccionIT {
                 """);
 
         assertThatThrownBy(() -> cambiarEstado.ejecutar(
-                DatosElectorales.CODIGO, EstadoEleccion.CERRADA))
+                new CambiarEstadoCommand(DatosElectorales.CODIGO, EstadoEleccion.CERRADA)))
                 .hasMessage("escrutinio fallido");
 
         assertThat(consulta.buscar(DatosElectorales.CODIGO).orElseThrow().estado())
@@ -188,12 +189,11 @@ class ConcurrenciaEleccionIT {
     }
 
     private void crear(String codigo) {
-        crearEleccion.ejecutar(new DatosEleccionCommand(
-                codigo, "Elección", DatosElectorales.calendario()));
+        crearEleccion.ejecutar(DatosElectorales.crearEleccion(codigo));
     }
 
     private void eliminar(String centro) {
-        eliminarCentro.ejecutar(DatosElectorales.CODIGO, centro);
+        eliminarCentro.ejecutar(new EliminarCentroCommand(DatosElectorales.CODIGO, centro));
     }
 
     private long contar(String tabla) {

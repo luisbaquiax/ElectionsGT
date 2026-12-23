@@ -61,8 +61,8 @@ Es un monolito modular: un solo despliegue dividido en seis módulos de Spring M
 - Los módulos se comunican con llamadas síncronas a interfaces públicas y con eventos.
 - No hay claves foráneas ni asociaciones JPA entre esquemas.
 - Dentro de cada módulo se usa arquitectura hexagonal (`domain`, `application`,
-  `infrastructure`), casos de uso organizados por funcionalidad y endpoints REPR (uno por
-  operación, con su `Request` y `Response`).
+  `infrastructure`) con Vertical Slice Architecture: un slice por operación en `usecases`, con
+  su lógica de aplicación y su endpoint REPR (ADR 0011, sección 9).
 
 La justificación de los límites está en el ADR 0001 (sección 6).
 
@@ -109,6 +109,7 @@ y [`V2__create_tables.sql`](src/main/resources/db/migration/V2__create_tables.sq
 | [0008](docs/adr/0008-privacidad-y-consistencia-del-voto.md) | Privacidad y consistencia del voto | **Modelo de consistencia y privacidad del voto** |
 | [0009](docs/adr/0009-pdf-de-resultados.md) | Exportación de resultados a PDF | |
 | [0010](docs/adr/0010-sql-directo-en-voting.md) | SQL directo en la persistencia de `voting` | |
+| [0011](docs/adr/0011-vertical-slice-architecture.md) | Vertical Slice Architecture dentro de cada módulo | |
 
 ### Selección de servicios externos
 
@@ -160,13 +161,22 @@ Secuencia en [06-secuencias.md](docs/manualtecnico/diagramas/06-secuencias.md#em
 ```text
 src/main/java/com/luisbaquiax/electionsgt/modules/
 ├── <módulo>/
-│   ├── domain/                 modelos y reglas, sin Spring, HTTP ni JPA
+│   ├── domain/
+│   │   ├── models/             entidades y objetos de valor, sin Spring, HTTP ni JPA
+│   │   ├── services/           políticas del dominio que no son una entidad
+│   │   └── exceptions/         una excepción por error (PartyNameTakenException, …)
 │   ├── application/
 │   │   ├── api/                contrato público: interfaces, records, events, enums
+│   │   ├── XApi                implementación del contrato público
 │   │   ├── port/out/           puertos de salida, internos
-│   │   └── usecase/<operación> un caso de uso por carpeta, con su Command y Result
+│   │   └── readmodel/          vistas compartidas por varios slices
+│   ├── usecases/
+│   │   ├── validators/         reglas compartidas por varios slices
+│   │   ├── helpers/            apoyo técnico compartido por varios slices
+│   │   └── <operación>/        un slice por operación
+│   │       ├── application/    Command o Query, Validator, UseCase, Transaccion, Result
+│   │       └── http/           Endpoint, Request, Response, HttpMapper
 │   └── infrastructure/
-│       ├── http/               endpoints REPR con su Request y Response
 │       ├── persistence/        adapters, entities, repositories, mappers
 │       └── events/             listeners de eventos de otros módulos
 └── adminelectoral/
@@ -174,6 +184,27 @@ src/main/java/com/luisbaquiax/electionsgt/modules/
     ├── comun/                  lo que usan dos o más subdominios
     └── application/api/        API pública común del módulo
 ```
+
+Ejemplo de un slice completo, `adminelectoral/inscripcion/usecases/partido/inscribir`:
+
+| Carpeta | Clase | Responsabilidad |
+|---|---|---|
+| `http` | `InscribirPartidoEndpoint` | Ruta, rol, multipart y código 201 |
+| `http` | `InscribirPartidoRequest` / `Response` | Campos y Bean Validation |
+| `http` | `InscribirPartidoHttpMapper` | Request → Command y Result → Response |
+| `application` | `InscribirPartidoCommand` | Datos de entrada del caso de uso |
+| `application` | `InscribirPartidoValidator` | Orquesta las reglas: plazo, nombre único y representante único |
+| `application` | `InscribirPartidoUseCase` | Valida, sube los archivos a MinIO y llama a la transacción |
+| `application` | `InscribirPartidoTransaccion` | `@Transactional`: bloquea la elección, revalida, guarda y registra el historial |
+| `application` | `InscribirPartidoResult` | Lo que produce el caso de uso |
+
+- Cada operación tiene su propio Request, Command, Result y Response, aunque los atributos se
+  repitan.
+- Las reglas compartidas, como `ReglaNombrePartidoUnico`, están en `partido/validators`.
+- Las transacciones nunca envuelven llamadas a RENAP, MinIO ni SMTP. En los casos de uso que
+  hacen esas llamadas, la escritura va en `XTransaccion`.
+- Cada error tiene su propia excepción, que hereda de la base de `shared` y fija su código
+  estable.
 
 - Las migraciones están en
   [`src/main/resources/db/migration`](src/main/resources/db/migration).
@@ -279,8 +310,8 @@ los votos en curso.
 
 | Reporte | Instrucciones | Ramas | Mínimo exigido por `verify` |
 |---|---|---|---|
-| Unitarias (casos de uso) | 98 % | 98 % | 80 % de líneas y ramas |
-| Integración (toda la aplicación) | 92 % | 72 % | Sin mínimo |
+| Unitarias (parte `application` de cada slice) | 86 % | 98 % | 80 % de líneas y ramas |
+| Integración (toda la aplicación) | 94 % | 72 % | Sin mínimo |
 
 El detalle, las exclusiones y las capturas de los reportes están en
 [`docs/cobertura`](docs/cobertura/README.md).

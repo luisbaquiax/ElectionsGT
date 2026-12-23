@@ -4,8 +4,8 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.Candid
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.ICandidaturaLookup;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.ICandidaturaRepository;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.application.port.out.IPartidoRepository;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Candidatura;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.Partido;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Candidatura;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.inscripcion.domain.models.Partido;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

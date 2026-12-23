@@ -2,8 +2,8 @@ package com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.po
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.EmpadronadosMunicipio;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.centrosvotacion.application.port.out.FiltroUbicacion;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.Empadronamiento;
-import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.EmpadronamientoDetalle;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.domain.models.Empadronamiento;
+import com.luisbaquiax.electionsgt.modules.adminelectoral.padron.application.readmodel.EmpadronamientoDetalle;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.electionsgt.modules.shared.application.api.pagination.SolicitudPagina;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;
@@ -24,6 +24,6 @@ public interface IPadronRepository {
 
     List<EmpadronadosMunicipio> contarPorMunicipio(long eleccionId);
 
-    /** Lanza {@code ConflictException} si el ciudadano ya está empadronado. */
+    /** Lanza {@code AlreadyRegisteredToVoteException} si ya está empadronado. */
     Empadronamiento guardar(Empadronamiento empadronamiento);
 }

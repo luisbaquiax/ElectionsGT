@@ -6,7 +6,7 @@ import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.TipoTramite;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.PartidoEnviado;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.events.SolicitudRevisada;
-import com.luisbaquiax.electionsgt.modules.notifications.application.usecase.recuperar.RecuperarPendientesUseCase;
+import com.luisbaquiax.electionsgt.modules.notifications.usecases.recuperar.application.RecuperarPendientesUseCase;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.CiudadanoResumen;
 import com.luisbaquiax.electionsgt.modules.renap.application.api.ICiudadanoLookup;
 import com.luisbaquiax.electionsgt.modules.shared.Cui;

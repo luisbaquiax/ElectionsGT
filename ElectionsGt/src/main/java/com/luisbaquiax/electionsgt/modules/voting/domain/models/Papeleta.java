@@ -2,8 +2,8 @@ package com.luisbaquiax.electionsgt.modules.voting.domain.models;
 
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.CandidaturaResumen;
 import com.luisbaquiax.electionsgt.modules.adminelectoral.application.api.enums.Cargo;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.BusinessRuleException;
-import com.luisbaquiax.electionsgt.modules.shared.application.api.errors.ValidationException;
+import com.luisbaquiax.electionsgt.modules.voting.domain.exceptions.CandidacyNotOnBallotException;
+import com.luisbaquiax.electionsgt.modules.voting.domain.exceptions.IncompleteBallotException;
 
 import java.util.Collection;
 import java.util.EnumSet;
@@ -23,9 +23,7 @@ public record Papeleta(UUID id, long eleccionId, String municipio, List<Seleccio
         exigirCompleta(selecciones);
         for (Seleccion seleccion : selecciones)
             if (!seleccion.enBlanco() && !incluye(disponibles, seleccion))
-                throw new BusinessRuleException(
-                        "candidatura-fuera-de-papeleta",
-                        "Una de las opciones elegidas no está en su papeleta.");
+                throw new CandidacyNotOnBallotException();
         // Aleatorio, no secuencial: un id ordenado en el tiempo delataría el orden de los votos.
         return new Papeleta(
                 UUID.randomUUID(),
@@ -39,9 +37,7 @@ public record Papeleta(UUID id, long eleccionId, String municipio, List<Seleccio
         boolean sinRepetir = selecciones.stream()
                 .allMatch(seleccion -> pendientes.remove(seleccion.cargo()));
         if (!sinRepetir || !pendientes.isEmpty())
-            throw new ValidationException(
-                    "papeleta-incompleta",
-                    "La papeleta debe incluir una sola opción para cada cargo.");
+            throw new IncompleteBallotException();
     }
 
     private static boolean incluye(
